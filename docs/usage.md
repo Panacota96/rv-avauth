@@ -1,7 +1,8 @@
 # Using RV AvAuth on a case
 
 This page walks through one engagement end to end: register the evidence with the intake tool, analyse the audio
-and video files with RV AvAuth, read the outputs, verify everything, and decide what to check next. Command
+and video files with RV AvAuth, read the outputs, verify everything, and decide what to check next. The six common
+tasks in short, every button and the exit codes: [quick-guide.md](quick-guide.md). Command
 details are in [usage-cli.md](usage-cli.md) (generated from the binary); the window is described in
 [usage-gui.md](usage-gui.md); what each check means is in [theory.md](theory.md).
 
