@@ -40,7 +40,7 @@ flowchart TB
 | Disk | The two executables and the docs (a few MB); outputs need about 11 report files per item for one language (19 with `--lang all`) plus the logs. |
 | Memory | Files are streamed in 1 MiB chunks: memory use does not grow with file size. |
 | Graphics | None required: the GUI also runs on VMs without a GPU driver (software rendering). |
-| Network | None, except the optional timestamp request (see [step 7](#7-offline-and-air-gapped-use)). |
+| Network | None, except the optional timestamp request (see [step 7](#7-offline-and-air-gapped-use)) and the optional release check (next row). |
 | Release check | Optional, notify only: the desktop app at start-up and `rv-avauth update-check` read the public latest-release page on github.com ([Release check](#release-check)); `RV_NO_UPDATE_CHECK=1` turns it off. |
 
 ## 1. Download
@@ -181,8 +181,8 @@ rv-avauth --version
 rv-avauth self-test
 ```
 
-`self-test` prints `PASS` for md5, sha1, sha256, sha512, sha3-256 and blake3 (known answers for `"abc"`), exit code
-0. It tests the hash implementations only. Then run the synthetic sample, which exercises the media parsers,
+`self-test` prints `PASS` for md5, sha1, sha256, sha512, sha3-256 and blake3 (known answers for `"abc"`), exit
+code 0. It tests the hash implementations only. Then run the synthetic sample, which exercises the media parsers,
 the worker isolation, reports and the audit chain:
 
 ```powershell
@@ -251,7 +251,9 @@ TSA, [src/core/src/trust.rs](../src/core/src/trust.rs)). There is no telemetry o
 An offline run with the timestamp enabled still completes: it logs `timestamp_pending` and the statistics report
 shows a warning. Later, on a machine that can reach the TSA, run `rv-avauth timestamp <log folder>` (it
 re-verifies the chain, then appends `timestamp_obtained`). To use an internal or qualified TSA, pass `--tsa-url`
-(see [admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183)). The network
+(see [admissibility.md](admissibility.md#53-eidas--regulation-eu-9102014-as-amended-by-eu-20241183)). The
+timestamp is eIDAS-qualified only if the TSA address is that of a qualified trust service provider (QTSP) on an EU
+trusted list; the default address (DigiCert) is not one (to be verified with counsel). The network
 restriction is not enforced by the OS; on a connected workstation, a Windows Firewall outbound rule for
 `rv-avauth.exe` / `rv-avauth-gui.exe` allowing only the TSA host enforces it.
 

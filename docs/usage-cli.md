@@ -257,13 +257,22 @@ EXAMPLES:
     rv-avauth analyze -i IMG_0042.MOV --reference ref/IMG_0040.MOV
   Long recordings on a slow disk: more time and memory per worker:
     rv-avauth analyze -i E:\audio -r --worker-timeout 900 --worker-memory 2048
-  Verify the audit log afterwards:
-    rv-avauth verify-log rakvor-out/logs/<RUN-ID>/audit.jsonl
+  Choose the output folder and the French custody form, offline lab (no timestamp request now):
+    rv-avauth analyze -i D:\evidence --out D:\work --jurisdiction fr --no-timestamp
+  Name the examiner in every audit entry and report:
+    rv-avauth analyze -i D:\evidence --actor "Ana Ruiz"
+  Sign every PDF with the examiner's certificate (password in RV_SIGN_PASSWORD):
+    rv-avauth analyze -i D:\evidence --sign-cert C:\certs\ana-ruiz.p12
+  Verify the audit log afterwards (the run's log folder; the summary prints it):
+    rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3
   Analyse every item registered in a case folder (after rv-hashinv intake), then verify the case:
     rv-avauth analyze --case-dir E:\CASE-014
     rv-avauth verify-case E:\CASE-014
   Analyse two registered items of the case only:
     rv-avauth analyze --case-dir E:\CASE-014 --evidence E0001,E0002
+  The summary starts with DONE, "DONE (high-severity findings)" (exit code 3) or CANCELLED, then
+  gives the items, bytes and errors, the findings by severity, the timestamp and the report and log
+  folders.
 
 EXIT CODES:
   0    Completed; no high-severity finding.
@@ -386,10 +395,15 @@ CHECKS:
     M recorded (algorithms)".
 
 EXAMPLES:
-  rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3/audit.jsonl
-  rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3
-  rv-avauth verify-log E:\CASE-014\runs\rv-avauth\20261019T101500Z-a1b2c3\logs
-  rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3 --tsa-ca digicert-tsa-roots.pem
+  Verify a run without a case folder (its log folder, or the audit.jsonl in it):
+    rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3
+    rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3/audit.jsonl
+  Verify a run inside a case folder:
+    rv-avauth verify-log E:\CASE-014\runs\rv-avauth\20261019T101500Z-a1b2c3\logs
+  Also validate the TSA certificate chain against the TSA's own root certificates:
+    rv-avauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3 --tsa-ca digicert-tsa-roots.pem
+  An intact log prints "OK  <N> entries, chain intact", then the timestamp, truncation and
+  outputs lines; an altered one prints BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The chain is intact and agrees with its timestamps and case record (if any), and every
@@ -415,7 +429,8 @@ Options:
           Print help (see a summary with '-h')
 
 EXAMPLES:
-  rv-avauth self-test
+  Check this build before casework (one PASS or FAIL line per algorithm):
+    rv-avauth self-test
 
 EXIT CODES:
   0  All algorithms give the published answer for the input "abc".
@@ -450,8 +465,12 @@ Options:
           Print help (see a summary with '-h')
 
 EXAMPLES:
-  rv-avauth timestamp rakvor-out/logs/20261019T101500Z-a1b2c3
-  rv-avauth timestamp rakvor-out/logs/20261019T101500Z-a1b2c3 --tsa-url https://freetsa.org/tsr
+  The run was offline (timestamp_pending): add the timestamp once the network is back:
+    rv-avauth timestamp rakvor-out/logs/20261019T101500Z-a1b2c3
+  Use another RFC 3161 authority, or name the examiner in the new audit entry:
+    rv-avauth timestamp rakvor-out/logs/20261019T101500Z-a1b2c3 --tsa-url https://freetsa.org/tsr
+    rv-avauth timestamp rakvor-out/logs/20261019T101500Z-a1b2c3 --actor "Ana Ruiz"
+  Success prints "OK  timestamp <TIME> by <TSA> covers entry #<N>"; then run verify-log.
 
 EXIT CODES:
   0  Timestamp obtained and logged.
@@ -494,8 +513,12 @@ CHECKS:
     and its digests are compared with the registry (the latest registration of a path).
 
 EXAMPLES:
-  rv-avauth verify-case E:\CASE-014
-  rv-avauth verify-case E:\CASE-014 --rehash
+  Check the case log, the registry and every run of the case (every Rakvor tool's runs):
+    rv-avauth verify-case E:\CASE-014
+  Also read every registered item again and compare it with the registry:
+    rv-avauth verify-case E:\CASE-014 --rehash
+  An intact case prints "OK  case <ID>: ..." and an outputs line; a failed check prints
+  BROKEN and one line per problem (exit code 3).
 
 EXIT CODES:
   0  The case folder is intact (warnings, e.g. a run still in progress or an item not
@@ -533,8 +556,10 @@ OFF SWITCH:
   %APPDATA%\Rakvor (RV Hub's setting), turns the check off for every Rakvor tool.
 
 EXAMPLES:
-  rv-avauth update-check
-  rv-avauth update-check --json
+  Ask whether a newer release is published (one line):
+    rv-avauth update-check
+  The same answer as JSON, for scripts:
+    rv-avauth update-check --json
 
 EXIT CODES:
   0  This is the latest release, or the check is turned off.
@@ -567,7 +592,8 @@ DESCRIPTION:
   gui_exe, exit_codes. Nothing is read or written; no audit log is created.
 
 EXAMPLES:
-  rv-avauth describe --json
+  Print the description that RV Hub reads:
+    rv-avauth describe --json
 
 EXIT CODES:
   0  The description was printed.
