@@ -2,6 +2,8 @@
 
 # RV AvAuth
 
+**English** · [Español](README.es.md) · [Français](README.fr.md)
+
 <!-- forge:description -->
 **Audio and video authenticity signals.** Checks container structure (MP4/MOV, OGG/Opus, WAV, MP3) and encoder traces; ENF analysis comes later.
 <!-- /forge:description -->
@@ -41,7 +43,7 @@ flowchart LR
 | --- | --- |
 | **Two ways to use it** | `rv-avauth` (command line) and `rv-avauth-gui` (Windows 10/11 desktop app). Same engine, same results. |
 | **Containers** | MP4 / MOV / M4A / 3GP (ISO BMFF box tree, brands, mvhd/tkhd/mdhd, hdlr, stsd, udta/meta/ilst/keys), WAV (RIFF/RF64, fmt, data, LIST/INFO, bext), Ogg (pages, CRC-32, granules, Opus/Vorbis headers and vendor), MP3 (ID3v1/v2, Xing/Info/LAME, every frame). |
-| **Signals, not verdicts** | 37 media findings — container/extension mismatch, sizes that do not add up, trailing data, truncation, Ogg CRC/sequence/granule breaks, sync gaps, parameter changes, editing/transcoding/online-converter traces vs the claimed device, inconsistent times, duration mismatches, metadata absent — each with *what it shows* and *what it does not prove*. No ENF, content or speaker analysis in v0.1. |
+| **Signals, not verdicts** | 37 media findings — container/extension mismatch, sizes that do not add up, trailing data, truncation, Ogg CRC/sequence/granule breaks, sync gaps, parameter changes, editing/transcoding/online-converter traces vs the claimed device, inconsistent times, duration mismatches, metadata absent — each with *what it shows* and *what it does not prove*. No ENF, content or speaker analysis in this version. |
 | **Reference comparison** | `--reference FILE`: 11 structural aspects compared with a file known to come from the claimed device or app. |
 | **Safe on hostile files** | Pure-Rust parsers (`#![forbid(unsafe_code)]`, every read bounded by the real file size), one worker process per file with time and memory limits; a crash costs one item (`PARSER_FAILED`), never the run. |
 | **Auditable** | Every action goes to `logs/<RUN-ID>/audit.jsonl` (hash-chained); every file written (reports, `structure.json`, `metadata.json`) is hashed and re-checked by `verify-log`. |
@@ -57,7 +59,7 @@ flowchart LR
 
 Check the download before use (see [SECURITY.md](SECURITY.md#verifying-a-release)).
 
-**From source** (any OS, Rust 1.85+):
+**From source** (any OS, Rust 1.88+; rustup installs the toolchain pinned in `rust-toolchain.toml`):
 
 ```bash
 cargo build --release
@@ -88,6 +90,7 @@ rv-avauth verify-log rakvor-out\logs\<RUN-ID>
 rv-avauth timestamp rakvor-out\logs\<RUN-ID>
 ```
 
+The six common tasks, step by step, and every button of the desktop app: [docs/quick-guide.md](docs/quick-guide.md).
 Every option, example and exit code: [docs/usage-cli.md](docs/usage-cli.md) (generated from `--help`).
 The desktop app: [docs/usage-gui.md](docs/usage-gui.md). A ready-made sample: [examples/](examples/README.md).
 
@@ -122,6 +125,7 @@ flowchart TB
 
 | Page | For |
 | --- | --- |
+| [docs/quick-guide.md](docs/quick-guide.md) | The six common tasks (analyse files, analyse a case folder, compare with a reference, verify-log, verify-case, timestamp), every GUI button, exit codes |
 | [docs/usage.md](docs/usage.md) | End-to-end case walkthrough: intake, analysis, `verify-case`, reading every output, troubleshooting |
 | [docs/installation.md](docs/installation.md) | Installing and verifying a release (SHA256SUMS, provenance, Authenticode), building from source for auditors |
 | [docs/theory.md](docs/theory.md) | Why each step works: plain-language part for clients and courts, expert part with algorithms and real values |
@@ -136,6 +140,9 @@ flowchart TB
 | [docs/release-process.md](docs/release-process.md) | Windows packages, code signing and GitHub releases, step by step |
 | [docs/adr/](docs/adr/) | Architecture decisions: [0001 why Rust](docs/adr/0001-language.md), [0002 v0.1 scope and assumptions](docs/adr/0002-scope.md) |
 
+The README, the quick guide, the usage guide, the desktop-app guide and the installation guide also exist in Spanish
+(`.es.md`) and French (`.fr.md`); the English pages are the reference.
+
 ## Project layout
 
 ```text
@@ -149,6 +156,7 @@ rv-avauth/
 ├── i18n/          report wording: en.json, es.json, fr.json
 ├── schemas/       JSON Schemas of the three report kinds
 ├── docs/          documentation (Mermaid diagrams render on GitHub)
+├── scripts/       docs checks (translations keep the shape of the English pages)
 ├── tests/         sample generator (make_samples.py), Python verifiers of the audit chain and reports
 ├── examples/      synthetic sample evidence + reference + expected findings and hashes + run scripts
 ├── packaging/     Windows installer (Inno Setup)

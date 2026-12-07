@@ -1,0 +1,81 @@
+> La version de référence est la version anglaise ([usage-gui.md](usage-gui.md)) ; cette traduction la suit.
+
+# Utiliser l'application de bureau (Windows 10/11)
+
+Lancez **RV AvAuth** depuis le menu Démarrer (programme d'installation) ou double-cliquez sur `rv-avauth-gui.exe` (zip
+portable). Aucun autre logiciel n'est à installer ; l'application fonctionne aussi sur des machines virtuelles sans
+pilote graphique (rendu logiciel). Ce que fait chaque bouton et ce qu'il écrit, tâche par tâche :
+[quick-guide.fr.md](quick-guide.fr.md).
+
+![Fenêtre principale après l'analyse des échantillons synthétiques avec un fichier de référence](images/gui-main.png)
+
+La capture est produite sans écran à partir d'une vraie exécution du cœur sur `examples/sample/evidence` avec
+`examples/sample/reference/camera-reference.mov` :
+`cargo run -p rv-avauth-gui --example gui_screenshot -- docs/images/gui-main.png en`.
+
+## Déroulement
+
+```mermaid
+flowchart TD
+    A["1 · Evidence<br/>Add files… / Add folder… / drag & drop / type a path"] --> B
+    B["2 · Hash algorithms<br/>tick 1 or 2 (a third box is disabled)"] --> C
+    C["3 · Reports<br/>language · output folder · examiner · case ID"] --> M
+    M["5 · Media analysis<br/>reference file · time limit per file"] --> D
+    D["Start review"] --> E{"Running"}
+    E -->|progress bar, elapsed, remaining| E
+    E -->|Cancel| F["Partial reports + run_cancelled in the log"]
+    E -->|done| G["Open report · Open log folder"]
+```
+
+## La fenêtre
+
+| Zone | Ce qu'elle fait |
+| --- | --- |
+| **1. Éléments de preuve** | *Ajouter des fichiers…* et *Ajouter un dossier…* ouvrent les sélecteurs de Windows. Vous pouvez aussi glisser des fichiers ou des dossiers sur la fenêtre (ou sur l'icône de `rv-avauth-gui.exe` avant son lancement), ou coller un chemin puis appuyer sur Entrée. *Inclure les sous-dossiers* est activé par défaut. Retirez une entrée avec **x**. |
+| **2. Algorithmes d'empreinte** | Cochez-en un ou deux. Avec deux cochés, les autres sont désactivés ; vous ne pouvez pas décocher le dernier. |
+| **3. Rapports** | Langue (English, Español, Français, ou les trois), dossier de sortie, nom de l'expert (par défaut votre utilisateur Windows), référence du dossier facultative. |
+| **4. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage qualifié* (activé par défaut ; adresse de la TSA modifiable ; malgré son libellé, qualifié eIDAS seulement avec un prestataire qualifié), et **Parcourir…** à côté de *Certificat de signature (.p12/.pfx)* pour choisir votre certificat, avec son *Mot de passe du certificat* (en mémoire seulement, jamais journalisé), pour que chaque PDF soit signé. |
+| **5. Analyse multimédia** | *Fichier de référence* : fichier facultatif dont on sait qu'il vient de l'appareil ou de l'application revendiqués (même modèle, version de l'application et réglages) ; chaque élément multimédia est comparé avec lui (`REFERENCE_CONSISTENT` / `REFERENCE_DIFFERS`), et son SHA-256 est enregistré. *Limite de temps par fichier* : 60, 120 (par défaut), 600 ou 1800 s pour le processus auxiliaire isolé (la CLI propose aussi `--worker-memory`). MP4/MOV/M4A/3GP, WAV, Ogg/Opus et MP3 sont analysés ; pas d'analyse ENF, de contenu ni de locuteur. |
+| **Langue de l'interface** | Sélecteur en haut à droite : English, Español, Français. Change chaque libellé aussitôt ; indépendante de la langue des rapports. |
+| **Lancer l'analyse / Annuler** | Lancer est activé dès qu'un élément est ajouté. Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. |
+| **Progression** | Barre par octets traités, `fichiers traités / total`, temps écoulé (toujours en mouvement) et temps restant estimé. Le fichier en cours de lecture est affiché en dessous. |
+| **Résultat** | Décomptes par gravité, *Résultats par fichier* (numéro, nom, état et premiers codes de constat de chaque fichier), **Ouvrir le rapport** (page de statistiques dans votre langue) et **Ouvrir le dossier des journaux**. |
+
+## Dossier de l'affaire
+
+Remplissez **Dossier de l'affaire** dans la section 1 pour travailler dans un dossier d'affaire partagé (voir
+[case-folder.md](case-folder.md)). Pour un nouveau dossier, remplissez aussi **Référence du dossier** (et la juridiction
+de la fiche de possession) : elles sont écrites une seule fois dans `case.json`. Tant qu'un dossier d'affaire est
+réglé, le **Dossier de sortie** affiche `<case>/runs/rv-avauth/<RUN-ID>` et ne peut pas être modifié, et vous pouvez
+lancer sans ajouter d'élément (chaque élément enregistré est examiné). Après l'exécution, le panneau des résultats liste
+l'**identifiant de scellé** de chaque élément (E0001…) et son état (enregistré, vérifié, divergence, absent du
+registre). Le changement est audité comme `ui_case_dir_changed`.
+
+RV Hub ouvre l'application avec le dossier de l'affaire déjà rempli : `rv-avauth-gui.exe --case-dir <CASE> [FILES...]`
+(ou `--case-dir=<CASE>`). Le journal d'audit commence alors par `ui_case_dir_from_launcher` (le chemin et `at_utc`) ; un
+`--case-dir` sans dossier est ignoré, affiché dans la fenêtre et journalisé comme `ui_launch_argument_ignored`.
+
+## Ce que la GUI enregistre
+
+Vos choix font partie du dossier de preuve. Avant le début de l'exécution, la GUI les écrit dans le journal d'audit :
+
+| Action | Journalisée comme |
+| --- | --- |
+| Ajouter / retirer un élément | `ui_input_added`, `ui_input_removed` |
+| Changer la sélection d'empreintes | `ui_hash_selection_changed` |
+| Changer la langue / les sous-dossiers | `ui_language_changed`, `ui_recursive_changed` |
+| Ouverte par RV Hub avec `--case-dir` | `ui_case_dir_from_launcher`, `ui_case_dir_changed` (ou `ui_launch_argument_ignored`) |
+| Changer le fichier de référence | `ui_reference_changed` (chemin, ou null quand il est vidé) |
+| Changer la limite de temps par fichier | `ui_worker_timeout_changed` (secondes) |
+| Appuyer sur Lancer | `ui_start_clicked` (réglages finaux, dont `reference` et `worker_timeout_s`) |
+| Appuyer sur Annuler | `item_cancelled`, `run_cancelled` |
+
+Les erreurs pendant l'exécution apparaissent sous **Avertissements** et dans le journal comme `item_error`. Les messages
+de validation affichés *avant* une exécution (par ex. « Ajoutez au moins un fichier ou un dossier ») ne sont pas
+journalisés, car aucune exécution, et donc aucun journal, n'existe encore.
+
+## Mêmes résultats que la ligne de commande
+
+La GUI appelle le même moteur que `rv-avauth analyze`. Une exécution depuis la GUI avec les mêmes éléments, les mêmes
+algorithmes et la même langue donne des empreintes et des constats identiques ; `environment.json` enregistre
+`"frontend": "gui"` et les réglages utilisés.
