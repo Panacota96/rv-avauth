@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.3.3](https://github.com/Panacota96/rv-avauth/compare/v0.3.2...v0.3.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump serde_json to 1.0.157 for RUSTSEC-2026-0649/0650 (R-036) ([#20](https://github.com/Panacota96/rv-avauth/issues/20)) ([c4a3ca1](https://github.com/Panacota96/rv-avauth/commit/c4a3ca15185fb022c05f4cc0bce645fb756fe9fc))
+* **deps:** bump yanked pin-project-lite 0.2.17 to 0.2.19 (R-034) ([#18](https://github.com/Panacota96/rv-avauth/issues/18)) ([938bdc1](https://github.com/Panacota96/rv-avauth/commit/938bdc1adc608a654cae33c5826b12ad1a7c8fae))
+
 ## [0.3.2](https://github.com/Panacota96/rv-avauth/compare/v0.3.1...v0.3.2) (2026-11-25)
 
 
