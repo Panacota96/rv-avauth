@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.3.4](https://github.com/Panacota96/rv-avauth/compare/v0.3.3...v0.3.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **gui:** open links in the browser ([#22](https://github.com/Panacota96/rv-avauth/issues/22)) ([829e20e](https://github.com/Panacota96/rv-avauth/commit/829e20e5d17b1458292401c8810814dcbfa8f695))
+
 ## [0.3.3](https://github.com/Panacota96/rv-avauth/compare/v0.3.2...v0.3.3) (2026-12-08)
 
 
