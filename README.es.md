@@ -85,8 +85,9 @@ rv-avauth analyze -i D:\evidence -r --jurisdiction fr --sign-cert C:\certs\exami
 # Compare with a file known to come from the claimed phone (same model, app version, settings)
 rv-avauth analyze -i D:\evidence\IMG_0042.MOV --reference D:\refs\IMG_0040.MOV
 
-# Later, prove the log was not altered (also checks the RFC 3161 timestamp and its TSA signature;
-# add --tsa-ca <TSA roots.pem> to validate the TSA certificate chain)
+# Más tarde, comprobar si el log de la ejecución se modificó después de escribirse (también verifica el
+# sello de tiempo RFC 3161 y la firma de la TSA; agregue --tsa-ca <raíces de la TSA.pem> para validar la
+# cadena del certificado de la TSA)
 rv-avauth verify-log rakvor-out\logs\<RUN-ID>
 
 # The run was offline? Add the trusted timestamp once the network is back
