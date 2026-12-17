@@ -12,6 +12,30 @@ La captura se genera sin pantalla a partir de una ejecución real del núcleo so
 `examples/sample/reference/camera-reference.mov`:
 `cargo run -p rv-avauth-gui --example gui_screenshot -- docs/images/gui-main.png en`.
 
+## Cómo usar la ayuda de la aplicación
+
+Seleccione **Cómo usar** a la derecha de la barra superior. El panel describe el propósito, los pasos,
+los campos, los botones y las rutas de salida de la pantalla de revisión. Los campos obligatorios llevan
+un ` *`. Pase el puntero sobre un campo o botón para ver qué hace. Seleccione **Cerrar** o pulse Escape
+para volver al formulario.
+
+**Abrir la guía** abre la [guía rápida](quick-guide.es.md) instalada en el idioma de la interfaz si el
+archivo está presente. La apertura de la ayuda, la apertura de la guía y el cierre de la ayuda quedan
+pendientes para el log de auditoría de la siguiente ejecución
+(`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`).
+
+```mermaid
+flowchart LR
+    B["Cómo usar (barra superior)"] --> P["Ayuda de la pantalla de revisión"]
+    P --> S["Propósito y pasos"]
+    P --> F["Campos y botones"]
+    P --> O["Logs e informes"]
+    P --> G["Abrir la guía"]
+    D["Datos de ayuda traducidos"] --> P
+    D --> Q["Tabla de campos de la guía rápida"]
+    D --> T["Texto al pasar el puntero y marcas de obligatorio"]
+```
+
 ## Flujo de trabajo
 
 ```mermaid

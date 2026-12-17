@@ -13,6 +13,30 @@ La capture est produite sans écran à partir d'une vraie exécution du cœur su
 `examples/sample/reference/camera-reference.mov` :
 `cargo run -p rv-avauth-gui --example gui_screenshot -- docs/images/gui-main.png en`.
 
+## Mode d'emploi dans l'application
+
+Sélectionnez **Mode d'emploi** à droite de la barre supérieure. Le panneau présente l'objectif, les étapes,
+les champs, les boutons et les emplacements de sortie de l'écran d'analyse. Les champs obligatoires portent
+un ` *`. Survolez un champ ou un bouton pour voir ce qu'il fait. Sélectionnez **Fermer** ou appuyez sur
+Échap pour revenir au formulaire.
+
+**Ouvrir le guide** ouvre le [guide rapide](quick-guide.fr.md) installé dans la langue de l'interface si
+ce fichier est présent. L'ouverture de l'aide, l'ouverture du guide et la fermeture de l'aide sont mises
+en attente pour le journal d'audit de la prochaine exécution
+(`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`).
+
+```mermaid
+flowchart LR
+    B["Mode d'emploi (barre supérieure)"] --> P["Aide de l'écran d'analyse"]
+    P --> S["Objectif et étapes"]
+    P --> F["Champs et boutons"]
+    P --> O["Journaux et rapports"]
+    P --> G["Ouvrir le guide"]
+    D["Données d'aide traduites"] --> P
+    D --> Q["Tableau des champs du guide rapide"]
+    D --> T["Texte de survol et marques d'obligation"]
+```
+
 ## Déroulement
 
 ```mermaid

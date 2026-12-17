@@ -10,6 +10,28 @@ The screenshot is rendered headless from a real run of the core on `examples/sam
 `examples/sample/reference/camera-reference.mov`:
 `cargo run -p rv-avauth-gui --example gui_screenshot -- docs/images/gui-main.png en`.
 
+## How to use in the app
+
+Select **How to use** on the right of the top bar. The panel covers the review screen's purpose, steps,
+fields, buttons, and output locations. Required fields have a ` *`. Hover over a field or button to see
+what it does. Select **Close** or press Escape to return to the form.
+
+**Open the guide** opens the installed [quick guide](quick-guide.md) in the interface language when that
+file is present. Help opens, guide opens, and help closes are queued for the next run's audit log
+(`ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed`).
+
+```mermaid
+flowchart LR
+    B["How to use (top bar)"] --> P["Review screen help"]
+    P --> S["Purpose and steps"]
+    P --> F["Fields and buttons"]
+    P --> O["Logs and reports"]
+    P --> G["Open the guide"]
+    D["Localized help data"] --> P
+    D --> Q["Quick guide field table"]
+    D --> T["Hover text and required marks"]
+```
+
 ## Workflow
 
 ```mermaid

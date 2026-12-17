@@ -498,6 +498,283 @@
     "reference_hint": "opcional: un archivo que se sabe que proviene del dispositivo o aplicación declarados",
     "worker_timeout": "Límite de tiempo por archivo",
     "media_note": "MP4/MOV/M4A/3GP, WAV, Ogg/Opus y MP3 se examinan en un proceso aislado. Señales, no veredictos: sin análisis ENF, de contenido ni de hablante.",
-    "results": "Resultados por archivo"
+    "results": "Resultados por archivo",
+    "remove_mark": "x",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3",
+    "tsa_url": "Dirección de la TSA"
+  },
+  "help": {
+    "panel": {
+      "open": "Cómo usar",
+      "open_tip": "Ayuda de esta pantalla: para qué sirve, los pasos, cada campo (obligatorio u opcional) y lo que escribe.",
+      "title": "Cómo usar",
+      "close": "Cerrar",
+      "screens": "Pantalla:",
+      "purpose": "Para qué sirve esta pantalla",
+      "steps": "Pasos",
+      "fields": "Campos y botones",
+      "required_note": "Los campos marcados con * son obligatorios. Carpeta del caso puede aportar la Evidencia y la Carpeta de salida. ID del caso solo es obligatorio al crear un caso. Pase el puntero sobre un campo o botón para ver su descripción.",
+      "col_field": "Campo (como se ve)",
+      "col_meaning": "Qué significa",
+      "col_required": "¿Obligatorio?",
+      "col_input": "Qué escribir",
+      "col_validation": "No es válido si",
+      "yes": "Obligatorio",
+      "no": "Opcional",
+      "button": "Botón",
+      "default": "por defecto: %{value}",
+      "outputs": "Qué escribe y muestra",
+      "read_only": "La aplicación lee los archivos de evidencia sin modificarlos. Los hallazgos son señales, no veredictos: describen lo que muestran el contenedor, los bytes leídos y las huellas comparadas. Un archivo sin hallazgos no queda probado como auténtico, y un hallazgo no prueba una edición. Si la verificación de auditoría es correcta, no se detectaron entradas editadas, borradas ni reordenadas. Detectar un truncamiento o una reescritura completa requiere un anclaje externo.",
+      "guide": "Guía completa (español)",
+      "guide_file": "quick-guide.es.md",
+      "guide_open": "Abrir la guía",
+      "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
+      "escape": "La tecla Escape también cierra este panel."
+    },
+    "main": {
+      "title": "RV AvAuth",
+      "purpose": "Busca señales de que una grabación de audio o video (MP4/MOV/M4A/3GP, WAV, Ogg/Opus, MP3) fue editada, recodificada o reempaquetada después de grabarse. Se calcula la huella de cada archivo y luego se examina el contenedor de cada archivo multimedia en modo de solo lectura, en un proceso de trabajo aislado, con una comparación opcional con un archivo de referencia. No se hace análisis ENF, de contenido ni de hablante. En una carpeta del caso, cada archivo también se compara con el registro del caso, que esta aplicación solo lee.",
+      "steps": [
+        "Agregue archivos o carpetas con los selectores de Windows, escriba una ruta y pulse Intro o Agregar ruta, o arrastre archivos a la ventana.",
+        "Para trabajar en un caso, complete Carpeta del caso. Rellene ID del caso para crear un caso. Si el caso ya existe y deja vacía la lista de entradas, se analizan las rutas del registro.",
+        "Seleccione uno o dos algoritmos hash y revise Idioma de los informes, Carpeta de salida, Perito e ID del caso.",
+        "Elija el Formato de custodia y configure el Sello de tiempo confiable. Para solicitar la firma de los PDF, seleccione un archivo PKCS#12 e introduzca su contraseña si la tiene.",
+        "Si lo desea, elija un archivo de referencia del dispositivo o la aplicación declarados, y el límite de tiempo por archivo.",
+        "Haga clic en Iniciar revisión. Siga el progreso y consulte Resultados por archivo, el informe de estadísticas y las advertencias. Cancelar solicita la detención y la aplicación genera informes parciales si completa la escritura de los resultados."
+      ],
+      "outputs": [
+        "Sin un caso, <OUT>/logs/<RUN-ID>/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. <OUT>/reports/<RUN-ID>/ contiene statistics.json y statistics.<LANG>.html y statistics.<LANG>.pdf. Cada elemento procesado tiene una subcarpeta items/<INDEX>-<FILENAME>/ con technical.json, summary.json, custody.json y los archivos .<LANG>.html y .<LANG>.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.",
+        "Para un archivo multimedia cuyo contenedor se reconoce, la subcarpeta del elemento contiene también structure.json y metadata.json, y reference-comparison.json cuando se analiza al menos una referencia y se reconoce su contenedor. Las entradas de audit.jsonl se encadenan mediante huellas y registran las huellas de environment.json, hashes.csv, los informes por elemento, los informes estadísticos y los archivos JSON multimedia cuya huella se pudo calcular. La copia legible audit.log no se verifica.",
+        "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-avauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. El registro evidence/registry.json solo se lee.",
+        "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.",
+        "La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Cambia el idioma de la ventana y de la ayuda, con independencia del idioma de los informes.",
+          "input": "Elija English, Español o Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "evidence": {
+          "meaning": "Archivos y carpetas que se van a analizar. Si usa una carpeta de caso y deja vacía la lista, se toman las rutas del registro.",
+          "input": "Agregue archivos o carpetas a la lista, o indique una carpeta de caso.",
+          "required": "yes",
+          "validation": "Sin una carpeta del caso, una lista vacía desactiva Iniciar revisión. Si el registro del caso está vacío, agregue al menos una entrada. Una ruta inaccesible o no admitida provoca un error al recopilar las entradas."
+        },
+        "add_files": {
+          "meaning": "Agrega los archivos elegidos a la lista de evidencias.",
+          "input": "En Windows, elija uno o varios archivos en el selector.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Agrega la carpeta elegida a la lista de evidencias.",
+          "input": "En Windows, elija una carpeta en el selector.",
+          "required": "button"
+        },
+        "evidence_path": {
+          "meaning": "Permite escribir o pegar una ruta de archivo o carpeta.",
+          "input": "Introduzca una ruta y pulse Intro o haga clic en Agregar ruta.",
+          "required": "no",
+          "default": "Vacío"
+        },
+        "add_path": {
+          "meaning": "Incorpora a la lista de evidencias la ruta escrita.",
+          "input": "Haga clic después de introducir una ruta. Si el campo está vacío, el botón no tiene efecto.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Quita una entrada de la lista sin borrar el archivo ni la carpeta.",
+          "input": "Haga clic en la x junto a la entrada.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Incluye las carpetas internas al recopilar archivos de una carpeta de entrada.",
+          "input": "Marque la casilla para incluir subcarpetas. Desmárquela para incluir solo los archivos del primer nivel.",
+          "required": "no",
+          "default": "Marcada"
+        },
+        "case_dir": {
+          "meaning": "Vincula la ejecución a un caso y fija la ubicación de salida. Cada archivo se compara con el registro del caso. RV Hub puede completar este campo.",
+          "input": "Escriba una ruta y salga del campo para aplicarla, o use Examinar en Windows. Para un caso nuevo indique también el ID del caso.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Un caso nuevo requiere un ID. Se rechaza un caso existente si su registro de auditoría o su registro de evidencias no son válidos, o si el ID indicado no coincide."
+        },
+        "browse_case": {
+          "meaning": "Abre el selector de carpeta del caso.",
+          "input": "En Windows, seleccione una carpeta.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Define las huellas que se calculan para cada archivo. En un caso se puede agregar o sustituir un algoritmo para cotejar las huellas con el registro.",
+          "input": "Seleccione uno o dos. Al inicio está seleccionado sha256.",
+          "required": "yes",
+          "validation": "La última casilla marcada no se puede desmarcar. Si hay dos marcadas, las demás quedan desactivadas."
+        },
+        "md5": {
+          "meaning": "Calcula la huella md5 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha1": {
+          "meaning": "Calcula la huella sha1 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha256": {
+          "meaning": "Calcula la huella sha256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Marcada"
+        },
+        "sha512": {
+          "meaning": "Calcula la huella sha512 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "sha3_256": {
+          "meaning": "Calcula la huella sha3-256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "blake3": {
+          "meaning": "Calcula la huella blake3 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada"
+        },
+        "report_lang": {
+          "meaning": "Define los idiomas de las estadísticas, las revisiones técnicas y los resúmenes. El formulario de cadena de custodia sigue la jurisdicción.",
+          "input": "Elija English, Español, Français o Los tres (EN + ES + FR).",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Determina dónde se guardan los registros y los informes. La aplicación completa y bloquea este campo cuando se indica una carpeta de caso.",
+          "input": "Si trabaja sin un caso, escriba o elija una carpeta en la que pueda escribir. El valor inicial es rakvor-out.",
+          "required": "yes",
+          "validation": "Sin una carpeta del caso, una ruta vacía desactiva Iniciar revisión. La ejecución falla si no se puede escribir en esa carpeta."
+        },
+        "browse_out": {
+          "meaning": "Abre el selector de carpeta de salida para una ejecución independiente.",
+          "input": "En Windows, elija una carpeta. El botón se oculta cuando se indica una carpeta de caso.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Identifica al perito en el registro de auditoría y en los informes.",
+          "input": "Escriba un nombre. Si deja el campo vacío, se usa el usuario del sistema operativo.",
+          "required": "no",
+          "default": "Usuario del sistema operativo"
+        },
+        "case_id": {
+          "meaning": "Añade la referencia del caso a los informes. En un caso nuevo se guarda en case.json.",
+          "input": "Introduzca un ID al crear un caso. Un caso existente aporta su ID guardado y rechaza uno distinto.",
+          "required": "no",
+          "default": "Vacío (solo necesario para crear un caso)",
+          "validation": "Se rechaza un caso nuevo sin ID. Se rechaza un caso existente si el ID introducido difiere del guardado."
+        },
+        "jurisdiction": {
+          "meaning": "Selecciona el formulario de cadena de custodia. Colombia lo genera en español e inglés, y Francia en francés e inglés. En un caso existente se usa la jurisdicción guardada.",
+          "input": "Elija Colombia (Fiscalía) o Francia (scellé).",
+          "required": "no",
+          "default": "Colombia (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría después de los informes de cada elemento y antes del informe de estadísticas.",
+          "input": "Marque la casilla para solicitar el sello o desmárquela para omitir la solicitud.",
+          "required": "no",
+          "default": "Marcada"
+        },
+        "tsa_url": {
+          "meaning": "Indica a qué dirección se envía la solicitud de sellado. Si la solicitud falla, el sello queda pendiente y la ejecución puede continuar.",
+          "input": "Introduzca la dirección HTTP o HTTPS de una autoridad de sellado de tiempo. Una dirección vacía o un esquema no admitido deja el sello pendiente. El campo se puede editar cuando el sellado está activado.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Indica qué archivo PKCS#12 se usa para firmar los PDF generados.",
+          "input": "Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo.",
+          "required": "no",
+          "default": "Vacío (PDF sin firma)"
+        },
+        "browse_cert": {
+          "meaning": "Abre el selector del archivo de firma PKCS#12.",
+          "input": "En Windows, seleccione un archivo .p12 o .pfx.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Permite abrir el archivo PKCS#12. La contraseña se mantiene en memoria y nunca se registra.",
+          "input": "Introduzca la contraseña del archivo si tiene una. La ejecución falla si el archivo no se puede abrir.",
+          "required": "no",
+          "default": "Vacío"
+        },
+        "reference": {
+          "meaning": "Un archivo que se sabe que proviene del dispositivo o la aplicación declarados (mismo modelo, versión de la aplicación y ajustes). La comparación requiere que se puedan analizar ambos archivos y reconocer sus contenedores. REFERENCE_CONSISTENT y REFERENCE_DIFFERS son señales, no pruebas. Al comprobar la referencia se registra su ruta. Su SHA-256 no está disponible si falla el cálculo de la huella o la lectura de la referencia.",
+          "input": "Escriba la ruta y salga del campo, o use Examinar en Windows. Déjelo vacío para no hacer la comparación.",
+          "required": "no",
+          "default": "Vacío (sin comparación)",
+          "validation": "Iniciar revisión se rechaza si la ruta no apunta a un archivo. Si no se puede analizar la evidencia o no se reconoce su contenedor, no se comprueba la referencia. En los demás casos, una referencia ilegible o no admitida genera REFERENCE_UNREADABLE y se omite la comparación."
+        },
+        "browse_reference": {
+          "meaning": "Abre el selector del archivo de referencia.",
+          "input": "En Windows, seleccione un archivo mp4, m4a, m4v, mov, 3gp, wav, ogg, opus o mp3.",
+          "required": "button"
+        },
+        "worker_timeout": {
+          "meaning": "Define cuánto tiempo puede dedicar el proceso de trabajo aislado a un archivo multimedia. Si alcanza el límite, el proceso se detiene, el archivo recibe el hallazgo PARSER_FAILED (alto) y la ejecución continúa con el siguiente archivo.",
+          "input": "Elija 60 s, 120 s, 600 s o 1800 s. Auméntelo para grabaciones largas o almacenamiento lento.",
+          "required": "no",
+          "default": "120 s"
+        },
+        "start": {
+          "meaning": "Inicia el análisis. Durante la ejecución se bloquean las entradas de evidencia y los ajustes de la ejecución.",
+          "input": "Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Solicita la detención antes del siguiente archivo, o entre bloques mientras se calcula la huella de un archivo. Un análisis multimedia ya iniciado termina primero. Si finaliza la etapa de escritura de resultados, la aplicación genera informes parciales con los resultados disponibles.",
+          "input": "Haga clic durante la ejecución.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Muestra, para cada archivo vinculado al caso, su ID de evidencia y el resultado de la comparación con el registro: verificado, no coincide o no está en el registro del caso.",
+          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados del caso.",
+          "required": "no",
+          "default": "Desplegada"
+        },
+        "results": {
+          "meaning": "Enumera cada archivo analizado: número, nombre, estado y hasta cuatro códigos de hallazgo, seguidos del número de códigos adicionales. El estado sigue el hallazgo más grave: alto da Problema detectado, medio o bajo da Requiere atención, informativo o ninguno da Sin problemas. Un estado es una señal, no un veredicto.",
+          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados.",
+          "required": "no",
+          "default": "Desplegada"
+        },
+        "open_report": {
+          "meaning": "Abre el informe HTML de estadísticas en el idioma de informe seleccionado (inglés si se eligen los tres).",
+          "input": "Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Abre la carpeta de registros de la ejecución.",
+          "input": "Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Enumera las advertencias de la ejecución, incluida una solicitud de sello de tiempo fallida.",
+          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
+          "required": "no",
+          "default": "Plegada"
+        }
+      }
+    }
   }
 }
