@@ -549,7 +549,7 @@
       ],
       "outputs": [
         "Sin un caso, <OUT>/logs/<RUN-ID>/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. <OUT>/reports/<RUN-ID>/ contiene statistics.json y statistics.<LANG>.html y statistics.<LANG>.pdf. Cada elemento procesado tiene una subcarpeta items/<INDEX>-<FILENAME>/ con technical.json, summary.json, custody.json y los archivos .<LANG>.html y .<LANG>.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.",
-        "Para un archivo multimedia cuyo contenedor se reconoce, la subcarpeta del elemento contiene también structure.json y metadata.json, y reference-comparison.json cuando se pudo leer un archivo de referencia. Cada archivo que escribe el análisis se resume con su huella y se anota en el registro de auditoría.",
+        "Para un archivo multimedia cuyo contenedor se reconoce, la subcarpeta del elemento contiene también structure.json y metadata.json, y reference-comparison.json cuando se analiza al menos una referencia y se reconoce su contenedor. Las entradas de audit.jsonl se encadenan mediante huellas y registran las huellas de environment.json, hashes.csv, los informes por elemento, los informes estadísticos y los archivos JSON multimedia cuya huella se pudo calcular. La copia legible audit.log no se verifica.",
         "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-avauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. El registro evidence/registry.json solo se lee.",
         "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.",
         "La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución."
@@ -719,11 +719,11 @@
           "default": "Vacío"
         },
         "reference": {
-          "meaning": "Un archivo que se sabe que proviene del dispositivo o la aplicación declarados (mismo modelo, versión de la aplicación y ajustes). Cada archivo multimedia de la ejecución se compara con él y recibe REFERENCE_CONSISTENT o REFERENCE_DIFFERS: señales, no pruebas. Se registran su ruta y su SHA-256.",
+          "meaning": "Un archivo que se sabe que proviene del dispositivo o la aplicación declarados (mismo modelo, versión de la aplicación y ajustes). La comparación requiere que se puedan analizar ambos archivos y reconocer sus contenedores. REFERENCE_CONSISTENT y REFERENCE_DIFFERS son señales, no pruebas. Al comprobar la referencia se registra su ruta. Su SHA-256 no está disponible si falla el cálculo de la huella o la lectura de la referencia.",
           "input": "Escriba la ruta y salga del campo, o use Examinar en Windows. Déjelo vacío para no hacer la comparación.",
           "required": "no",
           "default": "Vacío (sin comparación)",
-          "validation": "Iniciar revisión se rechaza si la ruta no apunta a un archivo. Una referencia sin un contenedor admitido da a cada archivo multimedia el hallazgo REFERENCE_UNREADABLE."
+          "validation": "Iniciar revisión se rechaza si la ruta no apunta a un archivo. Si no se puede analizar la evidencia o no se reconoce su contenedor, no se comprueba la referencia. En los demás casos, una referencia ilegible o no admitida genera REFERENCE_UNREADABLE y se omite la comparación."
         },
         "browse_reference": {
           "meaning": "Abre el selector del archivo de referencia.",

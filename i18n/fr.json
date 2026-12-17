@@ -549,7 +549,7 @@
       ],
       "outputs": [
         "Sans affaire, <OUT>/logs/<RUN-ID>/ contient audit.jsonl, audit.log, hashes.csv et environment.json. <OUT>/reports/<RUN-ID>/ contient statistics.json et statistics.<LANG>.html et statistics.<LANG>.pdf. Chaque élément traité a un sous-dossier items/<INDEX>-<FILENAME>/ contenant technical.json, summary.json, custody.json et les fichiers .<LANG>.html et .<LANG>.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.",
-        "Pour un fichier multimédia dont le conteneur est reconnu, le sous-dossier de l'élément contient aussi structure.json et metadata.json, ainsi que reference-comparison.json lorsqu'un fichier de référence a pu être lu. Chaque fichier écrit par l'analyse est haché et consigné dans le journal d'audit.",
+        "Pour un fichier multimédia dont le conteneur est reconnu, le sous-dossier de l'élément contient aussi structure.json et metadata.json, ainsi que reference-comparison.json lorsqu'au moins une référence a pu être analysée et son conteneur reconnu. Les entrées d'audit.jsonl sont chaînées par hachage et consignent les empreintes d'environment.json, de hashes.csv, des rapports par élément, des rapports statistiques et des fichiers JSON multimédias dont le hachage a réussi. La copie lisible audit.log n'est pas vérifiée.",
         "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-avauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Le registre evidence/registry.json est seulement lu.",
         "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.",
         "La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution."
@@ -719,11 +719,11 @@
           "default": "Vide"
         },
         "reference": {
-          "meaning": "Un fichier provenant de façon certaine de l'appareil ou de l'application déclarés (même modèle, même version de l'application et mêmes réglages). Chaque fichier multimédia de l'exécution lui est comparé et reçoit REFERENCE_CONSISTENT ou REFERENCE_DIFFERS : des signaux, pas des preuves. Son chemin et son SHA-256 sont consignés.",
+          "meaning": "Un fichier provenant de façon certaine de l'appareil ou de l'application déclarés (même modèle, même version de l'application et mêmes réglages). La comparaison exige que les deux fichiers puissent être analysés et leurs conteneurs reconnus. REFERENCE_CONSISTENT et REFERENCE_DIFFERS sont des signaux, pas des preuves. Lors du contrôle de la référence, son chemin est consigné. Son SHA-256 est indisponible si le hachage ou la lecture de la référence échoue.",
           "input": "Saisissez le chemin et quittez le champ, ou utilisez Parcourir sous Windows. Laissez-le vide pour ne pas faire de comparaison.",
           "required": "no",
           "default": "Vide (pas de comparaison)",
-          "validation": "Lancer l'analyse est refusé si le chemin ne mène pas à un fichier. Une référence sans conteneur pris en charge donne à chaque fichier multimédia le constat REFERENCE_UNREADABLE."
+          "validation": "Lancer l'analyse est refusé si le chemin ne mène pas à un fichier. Si la pièce ne peut pas être analysée ou si son conteneur est inconnu, la référence n'est pas contrôlée. Sinon, une référence illisible ou non prise en charge produit le constat REFERENCE_UNREADABLE et la comparaison est omise."
         },
         "browse_reference": {
           "meaning": "Ouvre le sélecteur du fichier de référence.",
