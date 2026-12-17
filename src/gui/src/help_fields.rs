@@ -1,0 +1,48 @@
+//! The help registry in form order. Labels come from `ui`, and descriptions from `help.main.field`.
+//! Keep the registry, the GUI's literal help IDs and the three catalogues in sync.
+
+use crate::help::{Screen, field};
+
+pub const SCREENS: &[Screen] = &[Screen {
+    id: "main",
+    fields: &[
+        field("ui_lang", "ui_lang"),
+        field("evidence", "evidence"),
+        field("add_files", "add_files"),
+        field("add_folder", "add_folder"),
+        field("evidence_path", "path_hint"),
+        field("add_path", "add_path"),
+        field("remove_input", "remove_mark"),
+        field("subfolders", "subfolders"),
+        field("case_dir", "case_dir"),
+        field("browse_case", "browse"),
+        field("hashes", "hashes"),
+        field("md5", "md5"),
+        field("sha1", "sha1"),
+        field("sha256", "sha256"),
+        field("sha512", "sha512"),
+        field("sha3_256", "sha3-256"),
+        field("blake3", "blake3"),
+        field("report_lang", "report_lang"),
+        field("out_dir", "out_dir"),
+        field("browse_out", "browse"),
+        field("examiner", "examiner"),
+        field("case_id", "case"),
+        field("jurisdiction", "jurisdiction"),
+        field("tsa", "tsa"),
+        field("tsa_url", "tsa_url"),
+        field("sign_cert", "sign_cert"),
+        field("browse_cert", "browse"),
+        field("sign_pass", "sign_pass"),
+        field("reference", "reference"),
+        field("browse_reference", "browse"),
+        field("worker_timeout", "worker_timeout"),
+        field("start", "start"),
+        field("cancel", "cancel"),
+        field("evidence_ids", "evidence_ids"),
+        field("results", "results"),
+        field("open_report", "open_report"),
+        field("open_logs", "open_logs"),
+        field("warnings", "warnings"),
+    ],
+}];

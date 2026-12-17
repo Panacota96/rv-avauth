@@ -62,6 +62,75 @@ escribe en el log de auditoría de la ejecución como una entrada `ui_*` cuando 
 El selector **Idioma de la interfaz** (arriba a la derecha) se registra como `ui_interface_language_changed`. Cuando
 RV Hub abre la aplicación sobre una carpeta de caso, el log empieza con `ui_case_dir_from_launcher`.
 
+## Ayuda en la aplicación
+
+**Cómo usar** abre la ayuda. Seleccione **Cerrar** o pulse Escape para volver al formulario. Seleccione **Abrir la guía** para abrir la guía rápida instalada.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV AvAuth
+
+Busca señales de que una grabación de audio o video (MP4/MOV/M4A/3GP, WAV, Ogg/Opus, MP3) fue editada, recodificada o reempaquetada después de grabarse. Se calcula la huella de cada archivo y luego se examina el contenedor de cada archivo multimedia en modo de solo lectura, en un proceso de trabajo aislado, con una comparación opcional con un archivo de referencia. No se hace análisis ENF, de contenido ni de hablante. En una carpeta del caso, cada archivo también se compara con el registro del caso, que esta aplicación solo lee.
+
+1. Agregue archivos o carpetas con los selectores de Windows, escriba una ruta y pulse Intro o Agregar ruta, o arrastre archivos a la ventana.
+2. Para trabajar en un caso, complete Carpeta del caso. Rellene ID del caso para crear un caso. Si el caso ya existe y deja vacía la lista de entradas, se analizan las rutas del registro.
+3. Seleccione uno o dos algoritmos hash y revise Idioma de los informes, Carpeta de salida, Perito e ID del caso.
+4. Elija el Formato de custodia y configure el Sello de tiempo confiable. Para solicitar la firma de los PDF, seleccione un archivo PKCS#12 e introduzca su contraseña si la tiene.
+5. Si lo desea, elija un archivo de referencia del dispositivo o la aplicación declarados, y el límite de tiempo por archivo.
+6. Haga clic en Iniciar revisión. Siga el progreso y consulte Resultados por archivo, el informe de estadísticas y las advertencias. Cancelar solicita la detención y la aplicación genera informes parciales si completa la escritura de los resultados.
+
+| Campo (como se ve) | Qué significa | ¿Obligatorio? | Qué escribir | No es válido si |
+| --- | --- | --- | --- | --- |
+| **Idioma de la interfaz** | Cambia el idioma de la ventana y de la ayuda, con independencia del idioma de los informes. | Opcional (por defecto: English) | Elija English, Español o Français. | - |
+| **1. Evidencia** | Archivos y carpetas que se van a analizar. Si usa una carpeta de caso y deja vacía la lista, se toman las rutas del registro. | Obligatorio | Agregue archivos o carpetas a la lista, o indique una carpeta de caso. | Sin una carpeta del caso, una lista vacía desactiva Iniciar revisión. Si el registro del caso está vacío, agregue al menos una entrada. Una ruta inaccesible o no admitida provoca un error al recopilar las entradas. |
+| **Agregar archivos…** | Agrega los archivos elegidos a la lista de evidencias. | Botón | En Windows, elija uno o varios archivos en el selector. | - |
+| **Agregar carpeta…** | Agrega la carpeta elegida a la lista de evidencias. | Botón | En Windows, elija una carpeta en el selector. | - |
+| **…o escriba / pegue una ruta y presione Enter** | Permite escribir o pegar una ruta de archivo o carpeta. | Opcional (por defecto: Vacío) | Introduzca una ruta y pulse Intro o haga clic en Agregar ruta. | - |
+| **Agregar ruta** | Incorpora a la lista de evidencias la ruta escrita. | Botón | Haga clic después de introducir una ruta. Si el campo está vacío, el botón no tiene efecto. | - |
+| **x** | Quita una entrada de la lista sin borrar el archivo ni la carpeta. | Botón | Haga clic en la x junto a la entrada. | - |
+| **Incluir subcarpetas** | Incluye las carpetas internas al recopilar archivos de una carpeta de entrada. | Opcional (por defecto: Marcada) | Marque la casilla para incluir subcarpetas. Desmárquela para incluir solo los archivos del primer nivel. | - |
+| **Carpeta del caso** | Vincula la ejecución a un caso y fija la ubicación de salida. Cada archivo se compara con el registro del caso. RV Hub puede completar este campo. | Opcional (por defecto: Vacío) | Escriba una ruta y salga del campo para aplicarla, o use Examinar en Windows. Para un caso nuevo indique también el ID del caso. | Un caso nuevo requiere un ID. Se rechaza un caso existente si su registro de auditoría o su registro de evidencias no son válidos, o si el ID indicado no coincide. |
+| **Examinar…** | Abre el selector de carpeta del caso. | Botón | En Windows, seleccione una carpeta. | - |
+| **2. Algoritmos de hash (elija 1 o 2)** | Define las huellas que se calculan para cada archivo. En un caso se puede agregar o sustituir un algoritmo para cotejar las huellas con el registro. | Obligatorio | Seleccione uno o dos. Al inicio está seleccionado sha256. | La última casilla marcada no se puede desmarcar. Si hay dos marcadas, las demás quedan desactivadas. |
+| **md5** | Calcula la huella md5 de cada archivo. | Opcional (por defecto: Desmarcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **sha1** | Calcula la huella sha1 de cada archivo. | Opcional (por defecto: Desmarcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **sha256** | Calcula la huella sha256 de cada archivo. | Opcional (por defecto: Marcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **sha512** | Calcula la huella sha512 de cada archivo. | Opcional (por defecto: Desmarcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **sha3-256** | Calcula la huella sha3-256 de cada archivo. | Opcional (por defecto: Desmarcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **blake3** | Calcula la huella blake3 de cada archivo. | Opcional (por defecto: Desmarcada) | Marque o desmarque la casilla respetando el límite de uno o dos algoritmos. | - |
+| **Idioma de los informes** | Define los idiomas de las estadísticas, las revisiones técnicas y los resúmenes. El formulario de cadena de custodia sigue la jurisdicción. | Opcional (por defecto: English) | Elija English, Español, Français o Los tres (EN + ES + FR). | - |
+| **Carpeta de salida** | Determina dónde se guardan los registros y los informes. La aplicación completa y bloquea este campo cuando se indica una carpeta de caso. | Obligatorio | Si trabaja sin un caso, escriba o elija una carpeta en la que pueda escribir. El valor inicial es rakvor-out. | Sin una carpeta del caso, una ruta vacía desactiva Iniciar revisión. La ejecución falla si no se puede escribir en esa carpeta. |
+| **Examinar…** | Abre el selector de carpeta de salida para una ejecución independiente. | Botón | En Windows, elija una carpeta. El botón se oculta cuando se indica una carpeta de caso. | - |
+| **Perito** | Identifica al perito en el registro de auditoría y en los informes. | Opcional (por defecto: Usuario del sistema operativo) | Escriba un nombre. Si deja el campo vacío, se usa el usuario del sistema operativo. | - |
+| **ID del caso** | Añade la referencia del caso a los informes. En un caso nuevo se guarda en case.json. | Opcional (por defecto: Vacío (solo necesario para crear un caso)) | Introduzca un ID al crear un caso. Un caso existente aporta su ID guardado y rechaza uno distinto. | Se rechaza un caso nuevo sin ID. Se rechaza un caso existente si el ID introducido difiere del guardado. |
+| **Formato de custodia** | Selecciona el formulario de cadena de custodia. Colombia lo genera en español e inglés, y Francia en francés e inglés. En un caso existente se usa la jurisdicción guardada. | Opcional (por defecto: Colombia (Fiscalía)) | Elija Colombia (Fiscalía) o Francia (scellé). | - |
+| **Sello de tiempo confiable** | Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría después de los informes de cada elemento y antes del informe de estadísticas. | Opcional (por defecto: Marcada) | Marque la casilla para solicitar el sello o desmárquela para omitir la solicitud. | - |
+| **Dirección de la TSA** | Indica a qué dirección se envía la solicitud de sellado. Si la solicitud falla, el sello queda pendiente y la ejecución puede continuar. | Opcional (por defecto: http://timestamp.digicert.com) | Introduzca la dirección HTTP o HTTPS de una autoridad de sellado de tiempo. Una dirección vacía o un esquema no admitido deja el sello pendiente. El campo se puede editar cuando el sellado está activado. | - |
+| **Certificado de firma (.p12/.pfx)** | Indica qué archivo PKCS#12 se usa para firmar los PDF generados. | Opcional (por defecto: Vacío (PDF sin firma)) | Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo. | - |
+| **Examinar…** | Abre el selector del archivo de firma PKCS#12. | Botón | En Windows, seleccione un archivo .p12 o .pfx. | - |
+| **Contraseña del certificado** | Permite abrir el archivo PKCS#12. La contraseña se mantiene en memoria y nunca se registra. | Opcional (por defecto: Vacío) | Introduzca la contraseña del archivo si tiene una. La ejecución falla si el archivo no se puede abrir. | - |
+| **Archivo de referencia** | Un archivo que se sabe que proviene del dispositivo o la aplicación declarados (mismo modelo, versión de la aplicación y ajustes). Cada archivo multimedia de la ejecución se compara con él y recibe REFERENCE_CONSISTENT o REFERENCE_DIFFERS: señales, no pruebas. Se registran su ruta y su SHA-256. | Opcional (por defecto: Vacío (sin comparación)) | Escriba la ruta y salga del campo, o use Examinar en Windows. Déjelo vacío para no hacer la comparación. | Iniciar revisión se rechaza si la ruta no apunta a un archivo. Una referencia sin un contenedor admitido da a cada archivo multimedia el hallazgo REFERENCE_UNREADABLE. |
+| **Examinar…** | Abre el selector del archivo de referencia. | Botón | En Windows, seleccione un archivo mp4, m4a, m4v, mov, 3gp, wav, ogg, opus o mp3. | - |
+| **Límite de tiempo por archivo** | Define cuánto tiempo puede dedicar el proceso de trabajo aislado a un archivo multimedia. Si alcanza el límite, el proceso se detiene, el archivo recibe el hallazgo PARSER_FAILED (alto) y la ejecución continúa con el siguiente archivo. | Opcional (por defecto: 120 s) | Elija 60 s, 120 s, 600 s o 1800 s. Auméntelo para grabaciones largas o almacenamiento lento. | - |
+| **Iniciar revisión** | Inicia el análisis. Durante la ejecución se bloquean las entradas de evidencia y los ajustes de la ejecución. | Botón | Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones. | - |
+| **Cancelar** | Solicita la detención antes del siguiente archivo, o entre bloques mientras se calcula la huella de un archivo. Un análisis multimedia ya iniciado termina primero. Si finaliza la etapa de escritura de resultados, la aplicación genera informes parciales con los resultados disponibles. | Botón | Haga clic durante la ejecución. | - |
+| **ID de evidencia** | Muestra, para cada archivo vinculado al caso, su ID de evidencia y el resultado de la comparación con el registro: verificado, no coincide o no está en el registro del caso. | Opcional (por defecto: Desplegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados del caso. | - |
+| **Resultados por archivo** | Enumera cada archivo analizado: número, nombre, estado y hasta cuatro códigos de hallazgo, seguidos del número de códigos adicionales. El estado sigue el hallazgo más grave: alto da Problema detectado, medio o bajo da Requiere atención, informativo o ninguno da Sin problemas. Un estado es una señal, no un veredicto. | Opcional (por defecto: Desplegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados. | - |
+| **Abrir informe** | Abre el informe HTML de estadísticas en el idioma de informe seleccionado (inglés si se eligen los tres). | Botón | Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada. | - |
+| **Abrir carpeta de logs** | Abre la carpeta de registros de la ejecución. | Botón | Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada. | - |
+| **Advertencias** | Enumera las advertencias de la ejecución, incluida una solicitud de sello de tiempo fallida. | Opcional (por defecto: Plegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias. | - |
+
+Qué escribe y muestra:
+
+- Sin un caso, &lt;OUT&gt;/logs/&lt;RUN-ID&gt;/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. &lt;OUT&gt;/reports/&lt;RUN-ID&gt;/ contiene statistics.json y statistics.&lt;LANG&gt;.html y statistics.&lt;LANG&gt;.pdf. Cada elemento procesado tiene una subcarpeta items/&lt;INDEX&gt;-&lt;FILENAME&gt;/ con technical.json, summary.json, custody.json y los archivos .&lt;LANG&gt;.html y .&lt;LANG&gt;.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.
+- Para un archivo multimedia cuyo contenedor se reconoce, la subcarpeta del elemento contiene también structure.json y metadata.json, y reference-comparison.json cuando se pudo leer un archivo de referencia. Cada archivo que escribe el análisis se resume con su huella y se anota en el registro de auditoría.
+- Con un caso, estos archivos se guardan en logs/ y reports/ dentro de &lt;CASE&gt;/runs/rv-avauth/&lt;RUN-ID&gt;/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. El registro evidence/registry.json solo se lee.
+- Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-&lt;SEQ&gt;.tsr y timestamp-&lt;SEQ&gt;.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.
+- La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución.
+
+La aplicación lee los archivos de evidencia sin modificarlos. Los hallazgos son señales, no veredictos: describen lo que muestran el contenedor, los bytes leídos y las huellas comparadas. Un archivo sin hallazgos no queda probado como auténtico, y un hallazgo no prueba una edición. Si la verificación de auditoría es correcta, no se detectaron entradas editadas, borradas ni reordenadas. Detectar un truncamiento o una reescritura completa requiere un anclaje externo.
+<!-- help:end -->
+
 ## Tarea 1: Analizar grabaciones
 
 1. Compruebe la compilación una vez en este PC: `rv-avauth self-test` debe imprimir `PASS` para cada algoritmo

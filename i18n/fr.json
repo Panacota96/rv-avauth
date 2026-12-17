@@ -498,6 +498,283 @@
     "reference_hint": "facultatif : un fichier provenant de façon certaine de l'appareil ou de l'application déclarés",
     "worker_timeout": "Limite de temps par fichier",
     "media_note": "MP4/MOV/M4A/3GP, WAV, Ogg/Opus et MP3 sont examinés dans un processus isolé. Des signaux, pas des verdicts : pas d'analyse ENF, de contenu ni de locuteur.",
-    "results": "Résultats par fichier"
+    "results": "Résultats par fichier",
+    "remove_mark": "x",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3",
+    "tsa_url": "Adresse de la TSA"
+  },
+  "help": {
+    "panel": {
+      "open": "Mode d'emploi",
+      "open_tip": "Aide de cet écran : à quoi il sert, les étapes, chaque champ (obligatoire ou facultatif) et ce qu'il écrit.",
+      "title": "Mode d'emploi",
+      "close": "Fermer",
+      "screens": "Écran :",
+      "purpose": "À quoi sert cet écran",
+      "steps": "Étapes",
+      "fields": "Champs et boutons",
+      "required_note": "Les champs marqués * sont obligatoires. Le dossier de l'affaire peut fournir les éléments de preuve et le dossier de sortie. Le champ Référence du dossier est obligatoire uniquement à la création d'une affaire. Survolez un champ ou un bouton pour afficher sa description.",
+      "col_field": "Champ (tel qu'affiché)",
+      "col_meaning": "Ce qu'il signifie",
+      "col_required": "Obligatoire ?",
+      "col_input": "Quoi saisir",
+      "col_validation": "Invalide si",
+      "yes": "Obligatoire",
+      "no": "Facultatif",
+      "button": "Bouton",
+      "default": "par défaut : %{value}",
+      "outputs": "Ce qu'il écrit et affiche",
+      "read_only": "L'application lit les fichiers de preuve sans les modifier. Les constats sont des signaux, pas des verdicts : ils décrivent ce que montrent le conteneur, les octets lus et les empreintes comparées. Un fichier sans constat n'est pas prouvé authentique, et un constat ne prouve pas une modification. Si la vérification du journal réussit, elle n'a détecté aucune entrée modifiée, supprimée ni réordonnée. Pour détecter une troncature ou une réécriture intégrale, il faut un point d'ancrage externe.",
+      "guide": "Guide complet (français)",
+      "guide_file": "quick-guide.fr.md",
+      "guide_open": "Ouvrir le guide",
+      "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
+      "escape": "La touche Échap ferme aussi ce panneau."
+    },
+    "main": {
+      "title": "RV AvAuth",
+      "purpose": "Recherche des signaux indiquant qu'un enregistrement audio ou vidéo (MP4/MOV/M4A/3GP, WAV, Ogg/Opus, MP3) a été modifié, réencodé ou réempaqueté après son enregistrement. L'empreinte de chaque fichier est calculée, puis le conteneur de chaque fichier multimédia est examiné en lecture seule dans un processus de travail isolé, avec une comparaison facultative à un fichier de référence. Aucune analyse ENF, de contenu ni de locuteur n'est faite. Dans un dossier d'affaire, chaque fichier est aussi comparé au registre de l'affaire, que cette application lit seulement.",
+      "steps": [
+        "Ajoutez des fichiers ou des dossiers à l'aide des sélecteurs Windows, saisissez un chemin et appuyez sur Entrée ou sur Ajouter le chemin, ou déposez des fichiers dans la fenêtre.",
+        "Pour travailler dans une affaire, renseignez Dossier de l'affaire. Renseignez Référence du dossier pour créer une affaire. Si l'affaire existe déjà et que la liste est vide, l'application analyse les chemins du registre.",
+        "Sélectionnez un ou deux algorithmes de hachage, puis vérifiez Langue des rapports, Dossier de sortie, Expert et Référence du dossier.",
+        "Choisissez la Fiche de possession et réglez l'Horodatage de confiance. Pour demander la signature des PDF, sélectionnez un fichier PKCS#12 et saisissez son mot de passe s'il en a un.",
+        "Si vous le souhaitez, choisissez un fichier de référence provenant de l'appareil ou de l'application déclarés, ainsi que la limite de temps par fichier.",
+        "Cliquez sur Lancer l'analyse. Suivez la progression, puis consultez Résultats par fichier, le rapport statistique et les avertissements. Annuler demande l'arrêt de l'analyse et l'application produit des rapports partiels si elle termine l'écriture des résultats."
+      ],
+      "outputs": [
+        "Sans affaire, <OUT>/logs/<RUN-ID>/ contient audit.jsonl, audit.log, hashes.csv et environment.json. <OUT>/reports/<RUN-ID>/ contient statistics.json et statistics.<LANG>.html et statistics.<LANG>.pdf. Chaque élément traité a un sous-dossier items/<INDEX>-<FILENAME>/ contenant technical.json, summary.json, custody.json et les fichiers .<LANG>.html et .<LANG>.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.",
+        "Pour un fichier multimédia dont le conteneur est reconnu, le sous-dossier de l'élément contient aussi structure.json et metadata.json, ainsi que reference-comparison.json lorsqu'un fichier de référence a pu être lu. Chaque fichier écrit par l'analyse est haché et consigné dans le journal d'audit.",
+        "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-avauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Le registre evidence/registry.json est seulement lu.",
+        "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.",
+        "La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Change la langue de la fenêtre et de l'aide, indépendamment de celle des rapports.",
+          "input": "Choisissez English, Español ou Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "evidence": {
+          "meaning": "Fichiers et dossiers à analyser. Si un dossier d'affaire est renseigné et que la liste est vide, l'application utilise les chemins du registre.",
+          "input": "Ajoutez des fichiers ou des dossiers à la liste, ou renseignez un dossier d'affaire.",
+          "required": "yes",
+          "validation": "Sans dossier d'affaire, une liste vide désactive Lancer l'analyse. Si le registre de l'affaire est vide, ajoutez au moins un élément. Un chemin inaccessible ou non pris en charge provoque une erreur à la collecte des entrées."
+        },
+        "add_files": {
+          "meaning": "Ajoute les fichiers sélectionnés à la liste des éléments.",
+          "input": "Sous Windows, choisissez un ou plusieurs fichiers dans le sélecteur.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Ajoute le dossier sélectionné à la liste des éléments.",
+          "input": "Sous Windows, choisissez un dossier dans le sélecteur.",
+          "required": "button"
+        },
+        "evidence_path": {
+          "meaning": "Permet de saisir ou de coller le chemin d'un fichier ou d'un dossier.",
+          "input": "Saisissez un chemin, puis appuyez sur Entrée ou cliquez sur Ajouter le chemin.",
+          "required": "no",
+          "default": "Vide"
+        },
+        "add_path": {
+          "meaning": "Ajoute le chemin saisi à la liste des éléments.",
+          "input": "Cliquez après avoir saisi un chemin. Si le champ est vide, le bouton est sans effet.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Retire une entrée de la liste sans supprimer le fichier ni le dossier.",
+          "input": "Cliquez sur le x à côté de l'entrée.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Inclut les sous-dossiers lors de la collecte des fichiers dans un dossier d'entrée.",
+          "input": "Cochez la case pour inclure les sous-dossiers. Décochez-la pour vous limiter aux fichiers du premier niveau.",
+          "required": "no",
+          "default": "Cochée"
+        },
+        "case_dir": {
+          "meaning": "Rattache l'exécution à une affaire et fixe l'emplacement de sortie. Chaque fichier est comparé au registre de l'affaire. RV Hub peut renseigner ce champ.",
+          "input": "Saisissez un chemin et quittez le champ pour l'appliquer, ou utilisez Parcourir sous Windows. Pour une nouvelle affaire, renseignez aussi Référence du dossier.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Une nouvelle affaire exige un identifiant. Une affaire existante est refusée si son journal ou son registre est invalide, ou si l'identifiant saisi diffère de celui enregistré."
+        },
+        "browse_case": {
+          "meaning": "Ouvre le sélecteur du dossier d'affaire.",
+          "input": "Sous Windows, sélectionnez un dossier.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Définit les empreintes à calculer pour chaque fichier. Dans une affaire, l'application peut ajouter ou remplacer un algorithme pour comparer les empreintes avec celles du registre.",
+          "input": "Sélectionnez un ou deux algorithmes. La case sha256 est cochée au démarrage.",
+          "required": "yes",
+          "validation": "La dernière case cochée ne peut pas être décochée. Lorsque deux cases sont cochées, les autres sont désactivées."
+        },
+        "md5": {
+          "meaning": "Calcule l'empreinte md5 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha1": {
+          "meaning": "Calcule l'empreinte sha1 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha256": {
+          "meaning": "Calcule l'empreinte sha256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Cochée"
+        },
+        "sha512": {
+          "meaning": "Calcule l'empreinte sha512 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "sha3_256": {
+          "meaning": "Calcule l'empreinte sha3-256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "blake3": {
+          "meaning": "Calcule l'empreinte blake3 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée"
+        },
+        "report_lang": {
+          "meaning": "Détermine les langues des statistiques, des analyses techniques et des synthèses. La fiche de chaîne de conservation suit la juridiction.",
+          "input": "Choisissez English, Español, Français ou Les trois (EN + ES + FR).",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Indique où écrire les journaux et les rapports. Si un dossier d'affaire est renseigné, l'application remplit et verrouille ce champ.",
+          "input": "Sans affaire, saisissez ou sélectionnez un dossier accessible en écriture. La valeur initiale est rakvor-out.",
+          "required": "yes",
+          "validation": "Sans dossier d'affaire, un chemin vide désactive Lancer l'analyse. L'exécution échoue si le dossier n'est pas accessible en écriture."
+        },
+        "browse_out": {
+          "meaning": "Ouvre le sélecteur du dossier de sortie pour une exécution hors affaire.",
+          "input": "Sous Windows, sélectionnez un dossier. Le bouton est masqué lorsqu'un dossier d'affaire est renseigné.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Identifie l'expert dans le journal d'audit et les rapports.",
+          "input": "Saisissez un nom. Si le champ est vide, l'application reprend le nom d'utilisateur du système.",
+          "required": "no",
+          "default": "Nom d'utilisateur du système"
+        },
+        "case_id": {
+          "meaning": "Ajoute la référence de l'affaire aux rapports. Pour une nouvelle affaire, elle est enregistrée dans case.json.",
+          "input": "Saisissez un identifiant pour créer une affaire. Une affaire existante fournit son identifiant enregistré et refuse un identifiant différent.",
+          "required": "no",
+          "default": "Vide (nécessaire uniquement pour créer une affaire)",
+          "validation": "Une nouvelle affaire est refusée sans identifiant. Une affaire existante est refusée si l'identifiant saisi diffère de celui enregistré."
+        },
+        "jurisdiction": {
+          "meaning": "Sélectionne la fiche de chaîne de conservation. Pour la Colombie, elle est produite en espagnol et en anglais. Pour la France, elle est produite en français et en anglais. Une affaire existante utilise sa juridiction enregistrée.",
+          "input": "Choisissez Colombie (Fiscalía) ou France (scellé).",
+          "required": "no",
+          "default": "Colombie (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Demande un horodatage RFC 3161 de la dernière empreinte de la chaîne d'audit après les rapports par élément et avant le rapport statistique.",
+          "input": "Cochez la case pour demander l'horodatage. Décochez-la pour omettre la requête.",
+          "required": "no",
+          "default": "Cochée"
+        },
+        "tsa_url": {
+          "meaning": "Indique l'adresse à laquelle envoyer la requête d'horodatage. En cas d'échec de la requête, l'horodatage reste en attente et l'exécution peut se poursuivre.",
+          "input": "Saisissez l'adresse HTTP ou HTTPS d'une autorité d'horodatage. Une adresse vide ou un schéma non pris en charge laisse l'horodatage en attente. Le champ est modifiable si l'horodatage est activé.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Désigne le fichier PKCS#12 à utiliser pour signer les PDF générés.",
+          "input": "Saisissez le chemin du fichier ou utilisez Parcourir sous Windows. L'application refuse un chemin qui ne mène pas à un fichier.",
+          "required": "no",
+          "default": "Vide (PDF non signés)"
+        },
+        "browse_cert": {
+          "meaning": "Ouvre le sélecteur du fichier de signature PKCS#12.",
+          "input": "Sous Windows, sélectionnez un fichier .p12 ou .pfx.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Permet d'ouvrir le fichier PKCS#12. Le mot de passe reste en mémoire et ne figure jamais dans les journaux.",
+          "input": "Saisissez le mot de passe du fichier s'il en a un. L'exécution échoue si le fichier ne peut pas être ouvert.",
+          "required": "no",
+          "default": "Vide"
+        },
+        "reference": {
+          "meaning": "Un fichier provenant de façon certaine de l'appareil ou de l'application déclarés (même modèle, même version de l'application et mêmes réglages). Chaque fichier multimédia de l'exécution lui est comparé et reçoit REFERENCE_CONSISTENT ou REFERENCE_DIFFERS : des signaux, pas des preuves. Son chemin et son SHA-256 sont consignés.",
+          "input": "Saisissez le chemin et quittez le champ, ou utilisez Parcourir sous Windows. Laissez-le vide pour ne pas faire de comparaison.",
+          "required": "no",
+          "default": "Vide (pas de comparaison)",
+          "validation": "Lancer l'analyse est refusé si le chemin ne mène pas à un fichier. Une référence sans conteneur pris en charge donne à chaque fichier multimédia le constat REFERENCE_UNREADABLE."
+        },
+        "browse_reference": {
+          "meaning": "Ouvre le sélecteur du fichier de référence.",
+          "input": "Sous Windows, sélectionnez un fichier mp4, m4a, m4v, mov, 3gp, wav, ogg, opus ou mp3.",
+          "required": "button"
+        },
+        "worker_timeout": {
+          "meaning": "Définit le temps que le processus de travail isolé peut consacrer à un fichier multimédia. Si la limite est atteinte, le processus est arrêté, le fichier reçoit le constat PARSER_FAILED (élevé) et l'exécution continue avec le fichier suivant.",
+          "input": "Choisissez 60 s, 120 s, 600 s ou 1800 s. Augmentez-la pour les enregistrements longs ou un stockage lent.",
+          "required": "no",
+          "default": "120 s"
+        },
+        "start": {
+          "meaning": "Lance l'analyse. La liste des éléments et les paramètres de l'exécution sont verrouillés pendant le traitement.",
+          "input": "Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Demande l'arrêt avant le fichier suivant, ou entre deux blocs pendant le calcul de l'empreinte d'un fichier. Une analyse multimédia déjà commencée se termine d'abord. Si l'étape d'écriture des résultats aboutit, l'application produit des rapports partiels à partir des résultats disponibles.",
+          "input": "Cliquez pendant l'exécution.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Affiche, pour chaque fichier rattaché à l'affaire, son identifiant d'élément et le résultat de la comparaison avec le registre : vérifié, non concordant ou absent du registre de l'affaire.",
+          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque les résultats de l'affaire sont disponibles.",
+          "required": "no",
+          "default": "Dépliée"
+        },
+        "results": {
+          "meaning": "Liste chaque fichier analysé : numéro, nom, statut et jusqu'à quatre codes de constat, suivis du nombre de codes supplémentaires. Le statut suit le constat le plus grave : élevé donne Problème détecté, moyen ou faible donne À examiner, informatif ou aucun donne Aucun problème. Un statut est un signal, pas un verdict.",
+          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des résultats sont disponibles.",
+          "required": "no",
+          "default": "Dépliée"
+        },
+        "open_report": {
+          "meaning": "Ouvre le rapport statistique HTML dans la langue de rapport sélectionnée (en anglais si les trois sont sélectionnées).",
+          "input": "Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Ouvre le dossier des journaux de l'exécution.",
+          "input": "Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Liste les avertissements de l'exécution, notamment l'échec éventuel de la requête d'horodatage.",
+          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents.",
+          "required": "no",
+          "default": "Repliée"
+        }
+      }
+    }
   }
 }

@@ -498,6 +498,283 @@
     "reference_hint": "optional: a file known to come from the claimed device or app",
     "worker_timeout": "Time limit per file",
     "media_note": "MP4/MOV/M4A/3GP, WAV, Ogg/Opus and MP3 are examined in an isolated process. Signals, not verdicts: no ENF, content or speaker analysis.",
-    "results": "Results per file"
+    "results": "Results per file",
+    "remove_mark": "x",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3",
+    "tsa_url": "TSA address"
+  },
+  "help": {
+    "panel": {
+      "open": "How to use",
+      "open_tip": "Help for this screen: what it is for, the steps, every field (required or optional) and what it writes.",
+      "title": "How to use",
+      "close": "Close",
+      "screens": "Screen:",
+      "purpose": "What this screen is for",
+      "steps": "Steps",
+      "fields": "Fields and buttons",
+      "required_note": "Fields marked * are required. A case folder can supply Evidence and Output folder. Case ID is required only when creating a case. Hover over a field or button for its description.",
+      "col_field": "Field (as shown)",
+      "col_meaning": "What it means",
+      "col_required": "Required?",
+      "col_input": "What to enter",
+      "col_validation": "Invalid when",
+      "yes": "Required",
+      "no": "Optional",
+      "button": "Button",
+      "default": "default: %{value}",
+      "outputs": "What it writes and shows",
+      "read_only": "The app reads evidence files without modifying them. Findings are signals, not verdicts: they describe what the container, the bytes read and the hashes compared show. A file without findings is not proven authentic, and a finding does not prove editing. When audit verification succeeds, it found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor.",
+      "guide": "Full guide (English)",
+      "guide_file": "quick-guide.md",
+      "guide_open": "Open the guide",
+      "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
+      "escape": "Escape also closes this panel."
+    },
+    "main": {
+      "title": "RV AvAuth",
+      "purpose": "Looks for signals that an audio or video recording (MP4/MOV/M4A/3GP, WAV, Ogg/Opus, MP3) was edited, re-encoded or re-wrapped after it was recorded. Each file is hashed, then each media file's container is examined read-only in an isolated worker process, optionally compared with a reference file. No ENF, content or speaker analysis is done. In a case folder, each file is also compared with the case registry, which this app only reads.",
+      "steps": [
+        "Add files or folders using the Windows pickers, by typing a path and pressing Enter or Add path, or by dropping files onto the window.",
+        "To work in a case, fill in Case folder. Enter a Case ID to create a case. In an existing case, leaving the input list empty analyses the registered paths.",
+        "Select one or two hash algorithms, then check Report language, Output folder, Examiner and Case ID.",
+        "Choose the Custody form and the Trusted timestamp settings. To request PDF signing, select a PKCS#12 file and provide its password if it has one.",
+        "Optionally choose a reference file from the claimed device or app, and the time limit per file.",
+        "Click Start review. Follow the progress, then read Results per file, the statistics report and the warnings. Cancel requests a stop and the app writes partial reports if it completes the output stage."
+      ],
+      "outputs": [
+        "Without a case, <OUT>/logs/<RUN-ID>/ holds audit.jsonl, audit.log, hashes.csv and environment.json. <OUT>/reports/<RUN-ID>/ holds statistics.json and statistics.<LANG>.html and statistics.<LANG>.pdf. Each processed item has an items/<INDEX>-<FILENAME>/ subfolder with technical.json, summary.json, custody.json and the corresponding .<LANG>.html and .<LANG>.pdf files. Statistics, technical reviews and summaries use the selected report languages. Custody forms use the jurisdiction's languages.",
+        "For a media file whose container is recognised, the item subfolder also holds structure.json and metadata.json, plus reference-comparison.json when a reference file was parsed. Every file the analysis writes is hashed and recorded in the audit log.",
+        "With a case, those files go into logs/ and reports/ under <CASE>/runs/rv-avauth/<RUN-ID>/. The run appends run_started and run_finished to case-log.jsonl. Creating a case writes case.json. The registry evidence/registry.json is only read.",
+        "If the RFC 3161 timestamp succeeds, timestamp-<SEQ>.tsr and timestamp-<SEQ>.json are written in the log folder. The sequence number is padded to at least five digits. If the request fails, the app records the timestamp as pending and shows a warning.",
+        "The window shows progress, timing, file and error counts, findings by severity, the results per file, case evidence IDs when available, and warnings. Help actions join the GUI actions queued for the next run's audit preamble."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Changes window labels and help independently of the report language.",
+          "input": "Choose English, Español or Français.",
+          "required": "no",
+          "default": "English"
+        },
+        "evidence": {
+          "meaning": "Files and folders to analyse. A case run with an empty list uses the paths already in the registry.",
+          "input": "Add files or folders to the list, or supply a case folder.",
+          "required": "yes",
+          "validation": "Without a case folder, an empty list disables Start review. An empty case registry still needs at least one input. An inaccessible or unsupported path fails when the app collects the inputs."
+        },
+        "add_files": {
+          "meaning": "Adds selected files to the evidence list.",
+          "input": "On Windows, choose one or more files in the picker.",
+          "required": "button"
+        },
+        "add_folder": {
+          "meaning": "Adds a selected folder to the evidence list.",
+          "input": "On Windows, choose a folder in the picker.",
+          "required": "button"
+        },
+        "evidence_path": {
+          "meaning": "Takes a typed or pasted file or folder path.",
+          "input": "Enter one path, then press Enter or click Add path.",
+          "required": "no",
+          "default": "Empty"
+        },
+        "add_path": {
+          "meaning": "Adds the path in the text box to the evidence list.",
+          "input": "Click after entering a path. Blank input has no effect.",
+          "required": "button"
+        },
+        "remove_input": {
+          "meaning": "Removes one entry from the list without deleting the file or folder.",
+          "input": "Click x next to the entry.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Includes nested folders when collecting files from an input folder.",
+          "input": "Tick to include subfolders. Clear to collect only files directly in the folder.",
+          "required": "no",
+          "default": "Ticked"
+        },
+        "case_dir": {
+          "meaning": "Uses a case folder for the run and locks the output location. Each file is compared with the case registry. RV Hub can prefill it.",
+          "input": "Type a folder path and leave the field to apply it, or use Browse on Windows. A new case also needs a Case ID.",
+          "required": "no",
+          "default": "Empty",
+          "validation": "A new case needs a Case ID. An existing case with an invalid log, registry, or conflicting Case ID is rejected."
+        },
+        "browse_case": {
+          "meaning": "Opens the picker for the case folder.",
+          "input": "On Windows, select a folder.",
+          "required": "button"
+        },
+        "hashes": {
+          "meaning": "Sets the hashes to compute per file. A case run may add or substitute an algorithm to compare with registered hashes.",
+          "input": "Select one or two. sha256 is selected initially.",
+          "required": "yes",
+          "validation": "The last selected box cannot be cleared. With two selected, the other boxes are disabled."
+        },
+        "md5": {
+          "meaning": "Computes the md5 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha1": {
+          "meaning": "Computes the sha1 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha256": {
+          "meaning": "Computes the sha256 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Ticked"
+        },
+        "sha512": {
+          "meaning": "Computes the sha512 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "sha3_256": {
+          "meaning": "Computes the sha3-256 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "blake3": {
+          "meaning": "Computes the blake3 hash for each file.",
+          "input": "Tick or clear within the one- or two-algorithm limit.",
+          "required": "no",
+          "default": "Unticked"
+        },
+        "report_lang": {
+          "meaning": "Selects the languages of the statistics, technical reviews and summaries. The custody form follows the jurisdiction.",
+          "input": "Choose English, Español, Français or All three (EN + ES + FR).",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Sets where the run writes its logs and reports. With a case folder, the app fills and locks this field.",
+          "input": "Without a case, enter or browse to a writable folder. The initial value is rakvor-out.",
+          "required": "yes",
+          "validation": "Without a case, an empty path disables Start review. An unwritable path fails during the run."
+        },
+        "browse_out": {
+          "meaning": "Opens the picker for the output folder of a standalone run.",
+          "input": "On Windows, select a folder. The button is hidden when a case folder is set.",
+          "required": "button"
+        },
+        "examiner": {
+          "meaning": "Names the examiner in the audit log and reports.",
+          "input": "Enter a name. Clearing it restores the operating-system user for the run.",
+          "required": "no",
+          "default": "Operating-system user"
+        },
+        "case_id": {
+          "meaning": "Adds the case reference to the reports. For a new case it is saved in case.json.",
+          "input": "Enter an ID when creating a case. An existing case supplies its stored ID and rejects a different one.",
+          "required": "no",
+          "default": "Empty (needed only to create a case)",
+          "validation": "A new case is refused without an ID. An existing case is refused if the supplied ID differs from the saved one."
+        },
+        "jurisdiction": {
+          "meaning": "Selects the custody form. Colombia produces Spanish and English. France produces French and English. An existing case uses its saved jurisdiction.",
+          "input": "Choose Colombia (Fiscalía) or France (scellé).",
+          "required": "no",
+          "default": "Colombia (Fiscalía)"
+        },
+        "tsa": {
+          "meaning": "Requests an RFC 3161 timestamp for the audit chain head after the per-item reports, before the statistics report.",
+          "input": "Tick to request a timestamp. Clear to skip the request.",
+          "required": "no",
+          "default": "Ticked"
+        },
+        "tsa_url": {
+          "meaning": "Sets the address for the timestamp request. A failed request leaves the timestamp pending and the run can continue.",
+          "input": "Enter the HTTP or HTTPS address of a timestamping authority. An empty address or an unsupported scheme leaves the timestamp pending. The field is editable when timestamping is enabled.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com"
+        },
+        "sign_cert": {
+          "meaning": "Supplies a PKCS#12 file for signing the generated PDFs.",
+          "input": "Enter the file path or use Browse on Windows. The app rejects a path that does not point to a file.",
+          "required": "no",
+          "default": "Empty (unsigned PDFs)"
+        },
+        "browse_cert": {
+          "meaning": "Opens the picker for a PKCS#12 signing file.",
+          "input": "On Windows, select a .p12 or .pfx file.",
+          "required": "button"
+        },
+        "sign_pass": {
+          "meaning": "Unlocks the PKCS#12 file. The password stays in memory and is never logged.",
+          "input": "Enter the file's password if it has one. The run fails if the file cannot be opened.",
+          "required": "no",
+          "default": "Empty"
+        },
+        "reference": {
+          "meaning": "A file known to come from the claimed device or app (same model, app version and settings). Each media file of the run is compared with it and gets REFERENCE_CONSISTENT or REFERENCE_DIFFERS: signals, not proof. Its path and SHA-256 are recorded.",
+          "input": "Type the path and leave the field, or use Browse on Windows. Leave it empty for no comparison.",
+          "required": "no",
+          "default": "Empty (no comparison)",
+          "validation": "Start review is refused if the path does not point to a file. A reference without a supported container gives each media file the finding REFERENCE_UNREADABLE."
+        },
+        "browse_reference": {
+          "meaning": "Opens the picker for the reference file.",
+          "input": "On Windows, select an mp4, m4a, m4v, mov, 3gp, wav, ogg, opus or mp3 file.",
+          "required": "button"
+        },
+        "worker_timeout": {
+          "meaning": "Sets how long the isolated worker process may spend on one media file. A worker that reaches the limit is stopped, the file gets the finding PARSER_FAILED (high) and the run continues with the next file.",
+          "input": "Choose 60 s, 120 s, 600 s or 1800 s. Raise it for long recordings or slow storage.",
+          "required": "no",
+          "default": "120 s"
+        },
+        "start": {
+          "meaning": "Starts the analysis. The evidence and run settings are locked while it runs.",
+          "input": "Click once there is a case folder or both an evidence entry and a nonblank output folder. Further validation takes place after clicking.",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Requests a stop before the next file, or between chunks while a file is being hashed. A media analysis already started finishes first. If the output stage succeeds, the app writes partial reports from the available results.",
+          "input": "Click while the run is in progress.",
+          "required": "button"
+        },
+        "evidence_ids": {
+          "meaning": "Shows, for each file linked to the case, its evidence ID and the result of the comparison with the registry: verified, mismatch or not in the case registry.",
+          "input": "Click the heading to expand or collapse it when case results are available.",
+          "required": "no",
+          "default": "Expanded"
+        },
+        "results": {
+          "meaning": "Lists each analysed file: number, name, status and up to four finding codes, then the count of further codes. The status follows the most severe finding: high gives Problem found, medium or low gives Needs attention, info or none gives No issues found. A status is a signal, not a verdict.",
+          "input": "Click the heading to expand or collapse it when results are available.",
+          "required": "no",
+          "default": "Expanded"
+        },
+        "open_report": {
+          "meaning": "Opens the HTML statistics report in the selected report language (English when All three is selected).",
+          "input": "Click when a completed or cancelled run shows its results.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Opens the run's log folder.",
+          "input": "Click when a completed or cancelled run shows its results.",
+          "required": "button"
+        },
+        "warnings": {
+          "meaning": "Lists warnings from the run, including a failed timestamp request.",
+          "input": "Click the heading to expand or collapse it when warnings are present.",
+          "required": "no",
+          "default": "Collapsed"
+        }
+      }
+    }
   }
 }
