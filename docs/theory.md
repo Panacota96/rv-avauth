@@ -9,6 +9,8 @@
 
 # Theory of operation
 
+[Developer walkthrough](architecture.md#developer-walkthrough) · [Build and test](development.md)
+
 This page explains **why** each step of RV AvAuth works, at two levels:
 
 - **[Part A — For clients, lawyers and judges](#part-a--for-clients-lawyers-and-judges)**: plain language,
@@ -128,6 +130,15 @@ for sharing, a messenger, a buggy writer); software names and dates can be forge
 were validated on synthetic files only (see [ADR 0002](adr/0002-scope.md)).
 <!-- /forge:domain -->
 
+## A5 Identical copies
+
+Suppose two folders contain the same recording under different names. The tool compares fingerprints
+of the complete files. When the primary fingerprints match, both entries stay in the inventory and
+each points to the other. The result cannot tell you which came first or who copied it.
+
+Changing a tag can change the fingerprint even when the audio sounds identical. To answer whether
+two clips contain the same performance, you would need a separate comparison of their content.
+
 ## A6 The case folder: one register for the whole case
 
 In a real case several Rakvor tools work one after the other. They share **one case folder**, which holds a
@@ -219,6 +230,25 @@ nothing. Every report prints these limitations:
 ---
 
 # Part B — For examiners and opposing experts
+
+## How to interpret a run record
+
+**Can the log be intact while a report has changed?** Yes. The log records a digest of the
+report. Editing a separate HTML file leaves that recorded value unchanged. [outputs.rs](../src/core/src/outputs.rs)
+checks the recorded path stays inside the run and uses [hash.rs](../src/core/src/hash.rs) to compare
+the current bytes with the recorded value. A missing file leaves nothing to compare. A mismatch
+establishes a discrepancy but cannot tell us who changed the file or why.
+
+**Which time and version should I cite?** [time.rs](../src/core/src/time.rs) formats run times.
+A machine clock can be wrong. Keep that time distinct from a time reported by a source and from any
+independently verified timestamp. Use [env.rs](../src/core/src/env.rs) to identify the environment
+of the run. [update.rs](../src/core/src/update.rs) can tell you a newer release is available today.
+That check cannot reconstruct which version generated an earlier result.
+
+**Where should I investigate a wording difference?** Start with the structured value and its
+parameters. [events.rs](../src/core/src/events.rs) defines what front-ends can receive during a run.
+[i18n.rs](../src/core/src/i18n.rs) provides localized wording. Compare the underlying values before
+treating different translations or progress messages as different observations.
 
 ## B1 Source map and constants
 
@@ -339,6 +369,16 @@ hash_reader(r, algos)                                        src/core/src/hash.r
 <!-- forge:domain -->
 ## B4 Media container parsing and signals
 
+### Inventory signatures and filenames
+
+Before interpreting the media findings, check the [signature table in analyzer.rs](../src/core/src/analyzer.rs).
+The `detect` function takes the first table entry whose byte pattern fits and matches at its specified
+offset. A header can identify a candidate format even if the rest of the file cannot be parsed.
+For instance, `detects_types_and_mismatches` supplies a PDF header under `holiday.jpg` and expects
+`EXTENSION_MISMATCH`. The same header under `report.pdf` raises no mismatch. Neither test establishes
+that a reader can open the whole PDF. For an executable signature under a misleading name the inventory
+raises `EXECUTABLE_CONTENT` instead. Media-specific handling follows below.
+
 ### Container identification ([lib.rs](../src/media/src/lib.rs) `sniff`, first match wins)
 
 | Container | Test on the first bytes | Extensions that claim it |
@@ -435,6 +475,21 @@ Durations compared: `mdhd[n]` vs `stts[n]` per track; `mvhd` vs the longest `tkh
 WAVE `data` size field vs bytes present; Xing/Info/VBRI frame count and ID3 `TLEN` vs frames counted. They
 differ when `|a − b| > 200 ms` **and** `|a − b| · 100 > max(a, b) · 5`.
 <!-- /forge:domain -->
+
+## B5 Duplicate detection by digest
+
+[duplicate_groups](../src/core/src/report/mod.rs) groups item positions by the first digest in
+each item's hash list. It excludes zero-length items and items without a digest. A group must
+contain at least two positions. A second digest does not participate in this decision.
+
+[The run coordinator](../src/core/src/run.rs) records one `duplicate_group` event per group with
+the algorithm, digest and item indices. Every member receives an informational `DUPLICATE` finding.
+For three matching files the count is three, but each member lists only its two partners. The display
+caps the partner list at ten. Use the event indices to distinguish equal filenames in separate folders.
+
+The inference depends on the primary digest and on which bytes were read. The grouping step performs
+no direct byte comparison. See `full_run_writes_logs_and_reports` in the coordinator for a pair of
+equal nonempty inputs and the two expected informational findings.
 
 ## B6 The audit hash chain
 
@@ -614,7 +669,7 @@ sequenceDiagram
 and that entry `audit_entries` of the run has hash `audit_head`, with only `timestamp_obtained` allowed after it.
 It also warns about run folders the case log never announced. Editing either chain therefore breaks a link, and
 truncating a finished run's audit log is detected here (and by `verify-log` on that run, which finds the case log
-from the run folder's location, [B6](#b6-the-hash-chained-audit-log)).
+from the run folder's location, [B6](#b6-the-audit-hash-chain)).
 
 With `--rehash`, `verify-case` also re-hashes the evidence: every registry entry whose path is still a file is
 read once with the entry's own algorithms (at most two, standard order) and compared with the registry. A path
@@ -690,7 +745,7 @@ from the worked example of B6, example nonce):
   belongs to a TSA you trust. **Revocation (CRL/OCSP), policy OID and accuracy are never checked**, and only RSA
   signers are supported (an ECDSA token fails as "signature not checked"). Revocation must be established
   separately, from CRL/OCSP evidence that covers `genTime`, before relying on the time in court (gap G18,
-  [usage.md](usage.md#6-timestamps)). Independent signature/chain check of the test token (no revocation check:
+  [consolidated gap list](admissibility.md#consolidated-gap-list)). Independent signature/chain check of the test token (no revocation check:
   no CRL is supplied and OpenSSL does not query OCSP):
   `openssl ts -verify -digest 53b0de42…a91a61 -in timestamp-00018.tsr -CAfile ca.pem -untrusted tsa.pem` →
   `Verification: OK`.
