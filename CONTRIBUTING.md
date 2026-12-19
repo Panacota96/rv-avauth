@@ -1,5 +1,7 @@
 # Contributing to RV AvAuth
 
+Trace [DEVICE_CLAIM](src/media/src/signals.rs) from the decision to its message in [the reports guide](docs/reports.md). See [development and testing](docs/development.md) for the build and walkthrough.
+
 Thank you for helping. This is a forensic tool: results may be presented in court, so every change
 must keep results **correct, reproducible and explainable**.
 
