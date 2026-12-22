@@ -44,6 +44,7 @@
     "page": "Página",
     "of": "de",
     "generated_by": "Generado por",
+    "input_entries_skipped": "Aviso. Enlaces y archivos especiales omitidos ({count}). Consulte audit.jsonl.",
     "cancelled_note": "El usuario canceló la ejecución; solo se informan los elementos procesados antes de la cancelación.",
     "none": "Ninguno",
     "unknown": "desconocido",
@@ -475,6 +476,7 @@
     "sign_pass": "Contraseña del certificado",
     "start": "Iniciar revisión",
     "cancel": "Cancelar",
+    "drop_ignored_running": "Se han ignorado los archivos soltados porque hay una revisión en curso.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",
@@ -487,6 +489,7 @@
     "findings": "hallazgos",
     "open_report": "Abrir informe",
     "open_logs": "Abrir carpeta de logs",
+    "worker_interrupted": "El proceso se detuvo de forma inesperada. La carpeta de la ejecución está incompleta.",
     "warnings": "Advertencias",
     "lang_all": "Los tres (EN + ES + FR)",
     "case_dir": "Carpeta del caso",
@@ -533,6 +536,7 @@
       "guide": "Guía completa (español)",
       "guide_file": "quick-guide.es.md",
       "guide_open": "Abrir la guía",
+      "guide_launch_failed": "No se pudo iniciar el visor de la guía.",
       "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
       "escape": "La tecla Escape también cierra este panel."
     },
@@ -702,7 +706,7 @@
           "default": "http://timestamp.digicert.com"
         },
         "sign_cert": {
-          "meaning": "Indica qué archivo PKCS#12 se usa para firmar los PDF generados.",
+          "meaning": "Indica qué archivo PKCS#12 se usa para firmar los PDF generados. El archivo debe contener una clave privada RSA.",
           "input": "Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo.",
           "required": "no",
           "default": "Vacío (PDF sin firma)"
@@ -770,9 +774,9 @@
         },
         "warnings": {
           "meaning": "Enumera las advertencias de la ejecución, incluida una solicitud de sello de tiempo fallida.",
-          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
+          "input": "Haga clic en el encabezado para plegar o desplegar la lista cuando haya advertencias.",
           "required": "no",
-          "default": "Plegada"
+          "default": "Desplegada"
         }
       }
     }
