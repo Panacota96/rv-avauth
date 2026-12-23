@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.0](https://github.com/Panacota96/rv-avauth/compare/v0.3.4...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **gui:** in-app How to use help (R-045) ([#25](https://github.com/Panacota96/rv-avauth/issues/25)) ([683084b](https://github.com/Panacota96/rv-avauth/commit/683084b52466c2d173384cfbb1777030a4a53df1))
+
+
+### Bug Fixes
+
+* **gui:** never show a run under another case ([#29](https://github.com/Panacota96/rv-avauth/issues/29)) ([c340f0a](https://github.com/Panacota96/rv-avauth/commit/c340f0a63a8870101606ce342d097f3f2d697805))
+* report dead workers, skipped links and files dropped during a run ([#28](https://github.com/Panacota96/rv-avauth/issues/28)) ([0cdff15](https://github.com/Panacota96/rv-avauth/commit/0cdff158ac78d0a019ba9a6788d775f06e2dd9f3))
+
 ## [0.3.4](https://github.com/Panacota96/rv-avauth/compare/v0.3.3...v0.3.4) (2026-12-15)
 
 
