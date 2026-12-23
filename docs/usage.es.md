@@ -106,7 +106,7 @@ pudo terminar, o uno que difiere del registro).
 | `PARSER_FAILED` | Volver a ejecutar con `--worker-timeout` / `--worker-memory` más altos; examinar a mano | Que el archivo sea malicioso o manipulado |
 | `EVIDENCE_HASH_MISMATCH_WITH_CASE` | Qué copia se registró; integridad del almacenamiento | Quién cambió el archivo |
 
-Ningún hallazgo **no** es una prueba de autenticidad: lea las limitaciones impresas en cada informe (sin ENF, sin
+La ausencia de hallazgos **no** es prueba de autenticidad: lea las limitaciones impresas en cada informe (sin ENF, sin
 análisis de contenido ni de hablante, los metadatos pueden falsificarse o eliminarse, cobertura limitada de
 contenedores).
 
