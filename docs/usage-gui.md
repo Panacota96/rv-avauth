@@ -58,7 +58,7 @@ flowchart TD
 | **4. Trust** | *Custody form* (Colombia / France), *Trusted timestamp* (on by default; TSA address editable), and **Browse…** next to *Signing certificate (.p12/.pfx)* to pick your certificate, with its *Certificate password* (kept in memory only, never logged), so every PDF is signed. |
 | **5. Media analysis** | *Reference file*: optional file known to come from the claimed device or app (same model, app version and settings); every media item is compared with it (`REFERENCE_CONSISTENT` / `REFERENCE_DIFFERS`), and its SHA-256 is recorded. *Time limit per file*: 60, 120 (default), 600 or 1800 s for the isolated worker process (the CLI also offers `--worker-memory`). MP4/MOV/M4A/3GP, WAV, Ogg/Opus and MP3 are analysed; no ENF, content or speaker analysis. |
 | **Interface language** | Top-right selector: English, Español, Français. Changes every label immediately; independent of the report language. |
-| **Start review / Cancel** | Start is enabled once evidence is added. During a run the settings are locked and the button becomes *Cancel*. |
+| **Start review / Cancel** | Start is enabled once evidence is added. During a run the settings are locked and the button becomes *Cancel*. Closing the window during a run also cancels it: the window stays until the partial reports and the audit log are complete (a pending timestamp request can take up to 15 seconds, and a file on a storage device that does not answer, longer). If the run itself fails or the case log cannot be completed, the error is shown and you close the window again. |
 | **Progress** | Bar by bytes processed, `files done / total`, elapsed time (always moving) and estimated time remaining. The file being read is shown below. |
 | **Result** | Counts by severity, *Results per file* (number, name, status and the first finding codes of each file), **Open report** (statistics page in your language) and **Open log folder**. |
 
@@ -89,6 +89,7 @@ Your choices are part of the evidence record. Before the run starts, the GUI wri
 | Change the time limit per file | `ui_worker_timeout_changed` (seconds) |
 | Press Start | `ui_start_clicked` (final settings, including `reference` and `worker_timeout_s`) |
 | Press Cancel | `item_cancelled`, `run_cancelled` |
+| Close the window during a run | `run_cancelled` if files were still being processed, then `run_finished` |
 
 Errors during the run appear under **Warnings** and in the log as `item_error`.
 Validation messages shown *before* a run (e.g. "Add at least one file or folder") are not logged, because no run — and

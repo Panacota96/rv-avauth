@@ -63,7 +63,7 @@ flowchart TD
 | **4. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage de confiance* (activé par défaut ; adresse de la TSA modifiable ; qualifié eIDAS seulement avec un prestataire qualifié), et **Parcourir…** à côté de *Certificat de signature (.p12/.pfx)* pour choisir votre certificat, avec son *Mot de passe du certificat* (en mémoire seulement, jamais journalisé), pour que chaque PDF soit signé. |
 | **5. Analyse multimédia** | *Fichier de référence* : fichier facultatif dont on sait qu'il vient de l'appareil ou de l'application revendiqués (même modèle, version de l'application et réglages) ; chaque élément multimédia est comparé avec lui (`REFERENCE_CONSISTENT` / `REFERENCE_DIFFERS`), et son SHA-256 est enregistré. *Limite de temps par fichier* : 60, 120 (par défaut), 600 ou 1800 s pour le processus auxiliaire isolé (la CLI propose aussi `--worker-memory`). MP4/MOV/M4A/3GP, WAV, Ogg/Opus et MP3 sont analysés ; pas d'analyse ENF, de contenu ni de locuteur. |
 | **Langue de l'interface** | Sélecteur en haut à droite : English, Español, Français. Change chaque libellé aussitôt ; indépendante de la langue des rapports. |
-| **Lancer l'analyse / Annuler** | Lancer est activé dès qu'un élément est ajouté. Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. |
+| **Lancer l'analyse / Annuler** | Lancer est activé dès qu'un élément est ajouté. Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. Fermer la fenêtre pendant une exécution l'annule aussi : la fenêtre reste ouverte jusqu'à ce que les rapports partiels et le journal d'audit soient complets (une demande d'horodatage en cours peut prendre jusqu'à 15 secondes, et un fichier sur un stockage qui ne répond pas, davantage). Si l'exécution elle-même échoue ou si le journal de l'affaire ne peut pas être complété, l'erreur s'affiche et il faut refermer la fenêtre. |
 | **Progression** | Barre par octets traités, `fichiers traités / total`, temps écoulé (toujours en mouvement) et temps restant estimé. Le fichier en cours de lecture est affiché en dessous. |
 | **Résultat** | Décomptes par gravité, *Résultats par fichier* (numéro, nom, état et premiers codes de constat de chaque fichier), **Ouvrir le rapport** (page de statistiques dans votre langue) et **Ouvrir le dossier des journaux**. |
 
@@ -95,6 +95,7 @@ Vos choix font partie du dossier de preuve. Avant le début de l'exécution, la 
 | Changer la limite de temps par fichier | `ui_worker_timeout_changed` (secondes) |
 | Appuyer sur Lancer | `ui_start_clicked` (réglages finaux, dont `reference` et `worker_timeout_s`) |
 | Appuyer sur Annuler | `item_cancelled`, `run_cancelled` |
+| Fermer la fenêtre pendant une exécution | `run_cancelled` si des fichiers étaient encore en cours de traitement, puis `run_finished` |
 
 Les erreurs pendant l'exécution apparaissent sous **Avertissements** et dans le journal comme `item_error`. Les messages
 de validation affichés *avant* une exécution (par ex. « Ajoutez au moins un fichier ou un dossier ») ne sont pas
