@@ -62,7 +62,7 @@ flowchart TD
 | **4. Confianza** | *Formato de custodia* (Colombia / Francia), *Sello de tiempo confiable* (activado por defecto; dirección de la TSA editable), y **Examinar…** junto a *Certificado de firma (.p12/.pfx)* para elegir su certificado, con su *Contraseña del certificado* (solo en memoria, nunca se registra), para que cada PDF quede firmado. |
 | **5. Análisis multimedia** | *Archivo de referencia*: archivo opcional que se sabe que viene del dispositivo o la aplicación alegados (mismo modelo, versión de la aplicación y ajustes); cada elemento multimedia se compara con él (`REFERENCE_CONSISTENT` / `REFERENCE_DIFFERS`), y su SHA-256 se registra. *Límite de tiempo por archivo*: 60, 120 (por defecto), 600 o 1800 s para el proceso auxiliar aislado (la CLI ofrece además `--worker-memory`). Se analizan MP4/MOV/M4A/3GP, WAV, Ogg/Opus y MP3; sin análisis ENF, de contenido ni de hablante. |
 | **Idioma de la interfaz** | Selector arriba a la derecha: English, Español, Français. Cambia cada etiqueta al instante; es independiente del idioma de los informes. |
-| **Iniciar revisión / Cancelar** | Iniciar se activa cuando se ha agregado evidencia. Durante una ejecución los ajustes se bloquean y el botón pasa a ser *Cancelar*. |
+| **Iniciar revisión / Cancelar** | Iniciar se activa cuando se ha agregado evidencia. Durante una ejecución los ajustes se bloquean y el botón pasa a ser *Cancelar*. Cerrar la ventana durante una ejecución también la cancela: la ventana sigue abierta hasta completar los informes parciales y el registro de auditoría (una solicitud de sello de tiempo pendiente puede tardar hasta 15 segundos, y un archivo en un almacenamiento que no responde, más). Si la propia ejecución falla o no se puede completar el registro del caso, se muestra el error y hay que cerrar la ventana otra vez. |
 | **Progreso** | Barra por bytes procesados, `archivos hechos / total`, tiempo transcurrido (siempre en movimiento) y tiempo restante estimado. Debajo se muestra el archivo que se está leyendo. |
 | **Resultado** | Conteos por severidad, *Resultados por archivo* (número, nombre, estado y los primeros códigos de hallazgo de cada archivo), **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
 
@@ -95,6 +95,7 @@ log de auditoría:
 | Cambiar el límite de tiempo por archivo | `ui_worker_timeout_changed` (segundos) |
 | Pulsar Iniciar | `ui_start_clicked` (ajustes finales, incluidos `reference` y `worker_timeout_s`) |
 | Pulsar Cancelar | `item_cancelled`, `run_cancelled` |
+| Cerrar la ventana durante una ejecución | `run_cancelled` si aún se procesaban archivos, y después `run_finished` |
 
 Los errores durante la ejecución aparecen en **Advertencias** y en el log como `item_error`. Los mensajes de validación
 mostrados *antes* de una ejecución (p. ej. "Agregue al menos un archivo o una carpeta") no se registran, porque aún no
