@@ -33,25 +33,33 @@ pub fn read_list(list: &Path) -> Result<Vec<PathBuf>, String> {
         .collect())
 }
 
-/// The real path of `p`: links resolved for the part that exists, the rest appended as written.
+/// The real path of `p`, followed one part at a time as the system would: links are resolved, and a part that
+/// does not exist yet counts as an ordinary folder (`missing/../link` still leads through the link).
 fn real_path(p: &Path) -> PathBuf {
+    use std::path::Component;
     // Windows removes `..` from the text of a path; elsewhere it is followed after the links.
     let p = if cfg!(windows) {
         normalize(p)
     } else {
         std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf())
     };
-    for a in p.ancestors() {
-        if let (Ok(real), Ok(rest)) = (std::fs::canonicalize(a), p.strip_prefix(a)) {
-            // Joining an empty rest would add a separator.
-            return if rest.as_os_str().is_empty() {
-                real
-            } else {
-                normalize(&real.join(rest))
-            };
+    let mut real = PathBuf::new();
+    for part in p.components() {
+        match part {
+            Component::Prefix(_) => real.push(part),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                real.pop();
+            }
+            Component::RootDir | Component::Normal(_) => {
+                real.push(part);
+                if let Ok(r) = std::fs::canonicalize(&real) {
+                    real = r;
+                }
+            }
         }
     }
-    normalize(&p)
+    real
 }
 
 /// The folders a run writes to: a case folder gets its own files, the run and the evidence registry; an output
@@ -215,6 +223,32 @@ pub(crate) fn collect_with_skips(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_missing_part_before_a_link_does_not_hide_it() {
+        let d = tempfile::tempdir().unwrap();
+        let ev = d.path().join("evidence");
+        std::fs::create_dir_all(ev.join("sub")).unwrap();
+        std::os::unix::fs::symlink(ev.join("sub"), d.path().join("alias")).unwrap();
+        for out in [
+            "alias/out",
+            "missing/../alias/out",
+            "a/b/../../alias/out",
+            "missing/../alias/../out",
+        ] {
+            assert!(
+                folder_containing(std::slice::from_ref(&ev), &d.path().join(out)).is_some(),
+                "{out}"
+            );
+        }
+        for out in ["out", "missing/../out", "alias/../../out"] {
+            assert!(
+                folder_containing(std::slice::from_ref(&ev), &d.path().join(out)).is_none(),
+                "{out}"
+            );
+        }
+    }
 
     #[test]
     fn an_output_folder_inside_an_input_folder_is_found() {
