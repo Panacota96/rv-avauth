@@ -4,6 +4,7 @@
 use crate::help::Help;
 use crate::state::{GuiState, Phase};
 use eframe::egui;
+use rv_avauth_core::analyzer::Severity;
 use rv_avauth_core::{Event, HashAlgo, RunConfig, RunSummary, TOOL_VERSION};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -19,6 +20,8 @@ const BLUE: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x5C, 0xFF);
 const VIOLET: egui::Color32 = egui::Color32::from_rgb(0x6B, 0x00, 0xFF);
 const CYAN: egui::Color32 = egui::Color32::from_rgb(0x00, 0xE5, 0xFF);
 const MIST: egui::Color32 = egui::Color32::from_rgb(0xE6, 0xE6, 0xE6);
+const AMBER: egui::Color32 = egui::Color32::from_rgb(0xFF, 0xB0, 0x40);
+const RED: egui::Color32 = egui::Color32::from_rgb(0xFF, 0x6B, 0x6B);
 const UI_LANGS: [(&str, &str); 3] = [("en", "English"), ("es", "Español"), ("fr", "Français")];
 
 enum Msg {
@@ -40,6 +43,8 @@ pub struct AvAuthApp {
     run_error: bool,
     started: Option<Instant>,
     notice: Option<String>,
+    /// The run just ended: bring its result or error into view once.
+    reveal: bool,
     themed: bool,
     /// Case folder being typed; applied (and audited) when the field loses focus.
     case_entry: String,
@@ -64,7 +69,9 @@ pub fn apply_theme(ctx: &egui::Context) {
     v.widgets.inactive.bg_fill = NIGHT2;
     v.widgets.inactive.weak_bg_fill = NIGHT2;
     v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, CYAN);
-    v.widgets.active.bg_fill = BLUE;
+    // A focused checkbox is drawn with the "active" fill: keep it dark, so that only a tick reads as "on".
+    v.widgets.active.bg_fill = NIGHT2;
+    v.widgets.active.bg_stroke = egui::Stroke::new(2.0, CYAN);
     ctx.set_visuals(v);
 }
 
@@ -80,6 +87,7 @@ impl AvAuthApp {
             run_error: false,
             started: None,
             notice: None,
+            reveal: false,
             themed: false,
             case_entry: String::new(),
             help: Help::new(
@@ -130,10 +138,16 @@ impl AvAuthApp {
 
     fn start(&mut self, ctx: &egui::Context) {
         self.change_case();
-        let cfg: RunConfig = match self.state.to_config() {
+        let cfg: RunConfig = match self
+            .state
+            .missing_inputs()
+            .and_then(|()| self.state.to_config())
+        {
             Ok(c) => c,
             Err(e) => {
                 self.notice = Some(e);
+                self.reveal = true;
+                self.state.start_refused();
                 return;
             }
         };
@@ -233,6 +247,7 @@ impl AvAuthApp {
             }
         }
         if finished {
+            self.reveal = true;
             self.rx = None;
             self.started = None;
             // Files can be dropped again: the refusal no longer applies.
@@ -360,7 +375,8 @@ impl AvAuthApp {
         self.help.field_tip(heading, "main", "evidence");
         ui.label(self.state.tr("evidence_help"));
         ui.add_enabled_ui(enabled, |ui| {
-            ui.horizontal(|ui| {
+            // Wrapped: a row wider than a small window would push every text below it out of view.
+            ui.horizontal_wrapped(|ui| {
                 #[cfg(windows)]
                 {
                     let r = ui.button(self.state.tr("add_files"));
@@ -595,6 +611,7 @@ impl AvAuthApp {
         Self::section_title(ui, self.state.tr("trust"));
         let tr = |k: &str| self.state.tr(k);
         let (l_co, l_fr, l_browse, l_tsa) = (tr("jur_co"), tr("jur_fr"), tr("browse"), tr("tsa"));
+        let l_tsa_request = tr("tsa_request");
         let help = &self.help;
         let (l_jur, l_cert, l_pass) = (
             help.field_label("main", "jurisdiction"),
@@ -634,11 +651,13 @@ impl AvAuthApp {
                         self.state.set_jurisdiction(j);
                     }
                     ui.end_row();
+                    let mut on = self.state.timestamp;
+                    let mut url = self.state.tsa_url.clone();
                     ui.label(&l_tsa);
+                    let c = help.field_tip(ui.checkbox(&mut on, &l_tsa_request), "main", "tsa");
+                    ui.end_row();
+                    ui.label(help.field_label("main", "tsa_url"));
                     ui.horizontal(|ui| {
-                        let mut on = self.state.timestamp;
-                        let mut url = self.state.tsa_url.clone();
-                        let c = help.field_tip(ui.checkbox(&mut on, ""), "main", "tsa");
                         let t = ui.add_enabled(
                             on,
                             egui::TextEdit::singleline(&mut url)
@@ -785,10 +804,20 @@ impl AvAuthApp {
                     self.start(&ctx);
                 }
             }
-            if let Some(n) = &self.notice {
-                ui.colored_label(egui::Color32::from_rgb(0xFF, 0xB0, 0x40), n);
+            if self.notice.is_none()
+                && let Some(hint) = self.state.start_hint()
+            {
+                ui.weak(hint);
             }
         });
+        // A refusal comes first: it must not scroll out of view above an older result.
+        let result_top = ui.cursor().min;
+        if let Some(n) = &self.notice {
+            ui.colored_label(AMBER, n);
+        }
+        if self.state.result_is_outdated() {
+            ui.colored_label(AMBER, self.state.tr("result_outdated"));
+        }
         ui.add_space(6.0);
         ui.add(
             egui::ProgressBar::new(self.state.fraction())
@@ -807,10 +836,7 @@ impl AvAuthApp {
         }
         match &self.state.phase {
             Phase::Failed(e) => {
-                ui.colored_label(
-                    egui::Color32::from_rgb(0xFF, 0x6B, 0x6B),
-                    format!("{}: {}", self.state.tr("failed"), e),
-                );
+                ui.colored_label(RED, format!("{}: {}", self.state.tr("failed"), e));
             }
             Phase::Finished | Phase::Cancelled => {
                 if let Some(o) = self.state.outcome.clone() {
@@ -822,16 +848,38 @@ impl AvAuthApp {
                     };
                     ui.label(egui::RichText::new(title).color(CYAN).strong());
                     ui.label(format!(
-                        "{} {} \u{00B7} {} {} \u{00B7} {}: {} / {} / {} / {}",
+                        "{} {} \u{00B7} {} {} \u{00B7} {}: {}",
                         o.items,
                         self.state.tr("files"),
                         o.errors,
                         self.state.tr("errors"),
                         self.state.tr("findings"),
-                        o.high,
-                        o.medium,
-                        o.low,
-                        o.info
+                        self.state.severity_text(&o)
+                    ));
+                    for (severity, line, path) in self.state.notable_lines() {
+                        let color = if severity == Severity::High {
+                            RED
+                        } else {
+                            AMBER
+                        };
+                        ui.colored_label(color, line).on_hover_text(path);
+                    }
+                    if let Some(hidden) = self.state.hidden_text() {
+                        ui.colored_label(AMBER, hidden);
+                    }
+                    ui.label(format!(
+                        "{}: {}",
+                        self.state.tr("tsa"),
+                        self.state.tr(match self.state.run_timestamp.as_str() {
+                            "ok" => "ts_ok",
+                            "off" => "ts_off",
+                            _ => "ts_pending",
+                        })
+                    ));
+                    ui.label(format!(
+                        "{}: {}",
+                        self.state.tr("log_folder"),
+                        absolute(&o.log_dir)
                     ));
                     let lines = self.state.evidence_lines();
                     if !lines.is_empty() {
@@ -904,7 +952,21 @@ impl AvAuthApp {
             self.help
                 .field_tip(section.header_response, "main", "warnings");
         }
+        if self.reveal && !self.state.is_running() {
+            // The start of the result, not its end: a long list of findings must not push the title out.
+            let r = egui::Rect::from_min_max(result_top, ui.cursor().min);
+            ui.scroll_to_rect(r, Some(egui::Align::Min));
+            self.reveal = false;
+            ui.ctx().request_repaint();
+        }
     }
+}
+
+fn absolute(p: &Path) -> String {
+    std::path::absolute(p)
+        .unwrap_or_else(|_| p.to_path_buf())
+        .display()
+        .to_string()
 }
 
 impl Default for AvAuthApp {

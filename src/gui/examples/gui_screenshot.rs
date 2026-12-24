@@ -120,13 +120,11 @@ fn main() {
     let tmp = std::env::temp_dir().join(format!("rv-avauth-screenshot-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
 
-    let mut s = GuiState {
-        actor: "Examiner".into(),
-        case_id: "DEMO-001".into(),
-        out_dir: tmp.join("out").display().to_string(),
-        ..GuiState::default()
-    };
+    let mut s = GuiState::default();
     s.add_input(root.join("examples/sample/evidence"));
+    s.actor = "Examiner".into();
+    s.case_id = "DEMO-001".into();
+    s.out_dir = tmp.join("out").display().to_string();
     s.toggle_algo(rv_avauth_core::HashAlgo::Md5)
         .expect("two algorithms");
     s.set_lang("all");
