@@ -870,6 +870,7 @@ fn timestamp(log: PathBuf, tsa_url: String, actor: Option<String>) -> u8 {
     } else {
         log
     };
+    let dir = audit::log_dir(&dir);
     if !dir.join("audit.jsonl").is_file() {
         eprintln!(
             "error: no audit log at {}: nothing to timestamp",

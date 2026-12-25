@@ -60,10 +60,23 @@ pub fn entry_hash(entry: &Map<String, Value>) -> String {
     hash_bytes(canonical.as_bytes(), HashAlgo::Sha256)
 }
 
+/// The full path of a log folder (empty: the current folder), so that the folder that is checked is the one written to.
+pub fn log_dir(dir: &Path) -> PathBuf {
+    let here = Path::new(".");
+    crate::case::normalize(if dir.as_os_str().is_empty() {
+        here
+    } else {
+        dir
+    })
+}
+
 /// Checks a log file and the folders that belong to its run: up to the case folder for
 /// `<CASE>/runs/<tool>/<RUN-ID>/logs`, up to the output folder for `<OUT>/logs/<RUN-ID>`, else the folder that holds
 /// the log. A link above them is the examiner's own choice of a place.
 fn not_linked(file: &Path) -> Result<(), String> {
+    if !file.is_absolute() {
+        return Err(format!("{} is not a full path", file.display()));
+    }
     let named = |n: usize, name: &str| {
         file.ancestors()
             .nth(n)
@@ -115,8 +128,9 @@ impl AuditLog {
     /// Re-opens an intact log to append later actions (e.g. a delayed timestamp). A log file or a folder of the run
     /// that is a link is refused: the entry would be written somewhere else.
     pub fn resume(dir: &Path, actor: &str) -> Result<AuditLog, String> {
+        let dir = log_dir(dir);
         for name in ["audit.jsonl", "audit.log"] {
-            not_linked(&crate::case::normalize(dir).join(name))
+            not_linked(&dir.join(name))
                 .map_err(|e| format!("refusing to append to the audit log: {e}"))?;
         }
         let path = dir.join("audit.jsonl");
@@ -138,7 +152,7 @@ impl AuditLog {
             head: last["entry_hash"].as_str().unwrap_or_default().to_string(),
             run_id: last["run_id"].as_str().unwrap_or_default().to_string(),
             actor: actor.to_string(),
-            dir: dir.to_path_buf(),
+            dir,
         })
     }
 
