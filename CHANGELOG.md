@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.5.0](https://github.com/Panacota96/rv-avauth/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* **gui:** name the findings on screen and never write into evidence ([#34](https://github.com/Panacota96/rv-avauth/issues/34)) ([f9767fe](https://github.com/Panacota96/rv-avauth/commit/f9767fe7125b46b8115b9d7d73d34d378eb8b90b))
+
+
+### Bug Fixes
+
+* check a case the same way in every tool ([#35](https://github.com/Panacota96/rv-avauth/issues/35)) ([598e784](https://github.com/Panacota96/rv-avauth/commit/598e784e71e21e21e75af10de9b9fcefbe6794cb))
+* **gui:** end the audit log when the window closes during a run ([#30](https://github.com/Panacota96/rv-avauth/issues/30)) ([faab0e6](https://github.com/Panacota96/rv-avauth/commit/faab0e67aeec20cab0fd7c200147669b99336018))
+
 ## [0.4.0](https://github.com/Panacota96/rv-avauth/compare/v0.3.4...v0.4.0) (2026-12-23)
 
 
