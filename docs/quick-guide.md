@@ -334,7 +334,7 @@ warning.
    ```text
    OK  14 entries, chain intact: rakvor-out\logs\20261201T164423Z-03db31\audit.jsonl
        timestamp 2026-12-01T16:44:31Z by http://timestamp.digicert.com covers entry #13: TSA signature valid (signer: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\, Inc.,C=US); chain not checked (pass --tsa-ca <CA bundle> to validate it)
-       truncation: entries up to #13 are anchored by the RFC 3161 timestamp (timestamp-00013.json); 1 entry after it (timestamp_obtained) cannot be proven complete
+       truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
        outputs: 18 verified of 19 recorded (sha256), 1 skipped
        not re-hashed: logs/timestamp-00013.tsr (RFC 3161 token: checked by the timestamp verification)
    ```

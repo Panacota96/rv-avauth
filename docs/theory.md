@@ -622,9 +622,8 @@ registered more than once (its content changed between intakes, so it received a
 latest registration; the earlier ids are listed as superseded. A difference is a problem (exit 3); an unreachable
 or unreadable file is a warning, because evidence copies often live on another workstation.
 
-What `verify-case` does **not** do: validate the TSA certificate chain (it checks each token's TSA signature;
-the chain needs `verify-log --tsa-ca`, B8), or prove that the registry's first content equals
-the original source.
+What `verify-case` does **not** do: validate the TSA certificate chain without `--tsa-ca <CA bundle>` (it then checks
+each token's TSA signature only and says so, B8), or prove that the registry's first content equals the original source.
 
 ## B8 RFC 3161 trusted timestamp
 
@@ -675,7 +674,7 @@ from the worked example of B6, example nonce):
   the TSTInfo, and an ESS signing-certificate (v1 or v2) matching that certificate; the RSA PKCS#1 v1.5 signature
   over the signed attributes verifies; and the certificate's extended key usage is critical and contains only
   `id-kp-timeStamping` (RFC 3161 §2.3, as rv-certcheck and OpenSSL's `timestampsign` purpose). Any failure ("signature value does not verify") fails the log (exit 3).
-- The **TSA certificate chain** is validated only by `verify-log --tsa-ca <CA bundle>` (PEM or DER): a path from
+- The **TSA certificate chain** is validated only with `--tsa-ca <CA bundle>` (`verify-log` and `verify-case`; PEM or DER): a path from
   the TSA certificate, through the certificates in the token, to one of the bundle's certificates, trying every
   candidate issuer and anchor (cross-signed intermediates, renewed anchors, self-issued key-rollover
   intermediates; at most 8 deep, no loops) and accepting a path only if (an RFC 5280 subset, `trust::check_path`):
