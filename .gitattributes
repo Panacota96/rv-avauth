@@ -9,3 +9,4 @@ examples/sample/evidence/** binary
 tests/golden/*.zip binary
 examples/sample/reference/** binary
 tests/fixtures/inventory/** binary
+tests/contracts/case/** binary

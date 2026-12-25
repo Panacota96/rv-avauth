@@ -28,6 +28,11 @@ sequenceDiagram
     X->>A: verify-case CASE · verify-log runs/rv-avauth/RUN-ID/logs
 ```
 
+A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case` names
+it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and says
+which item it is: add that file, or its folder, to the inputs. `verify-log` without `--tsa-ca` prints `truncation not
+excluded`, because anyone can make a timestamp.
+
 ## 1. Before you start
 
 - Work on a **verified copy** (write-blocked image or export), never on the original medium. RV AvAuth opens files

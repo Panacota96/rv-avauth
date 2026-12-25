@@ -13,6 +13,7 @@
 pub mod analyzer;
 pub mod audit;
 pub mod case;
+pub mod casepath;
 pub mod env;
 pub mod events;
 pub mod hash;
@@ -21,6 +22,7 @@ pub mod input;
 pub mod mediascan;
 pub mod outputs;
 pub mod report;
+pub mod review;
 pub mod run;
 pub mod time;
 pub mod trust;

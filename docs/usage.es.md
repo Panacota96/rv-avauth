@@ -30,6 +30,11 @@ sequenceDiagram
     X->>A: verify-case CASE · verify-log runs/rv-avauth/RUN-ID/logs
 ```
 
+Una ruta en una carpeta compartida de red la escribió quien creó el caso, así que ninguna herramienta la abre por sí
+sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`. Una ejecución que toma su evidencia del
+registro se detiene y dice de qué elemento se trata: agregue ese archivo, o su carpeta, a las entradas. `verify-log`
+sin `--tsa-ca` imprime `truncation not excluded`, porque cualquiera puede crear un sello de tiempo.
+
 ## 1. Antes de empezar
 
 - Trabaje sobre una **copia verificada** (imagen o exportación con bloqueador de escritura), nunca sobre el soporte

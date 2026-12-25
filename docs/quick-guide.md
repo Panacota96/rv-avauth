@@ -296,6 +296,8 @@ code 1 means that the log or the `--tsa-ca` file cannot be read. Revocation of t
    OK  case CASE-2026-014: 8 case-log entries, 22 registered items, 3 runs verified: case
        outputs: 565 verified of 565 recorded by the runs' audit logs
        re-hashed 22 of 22 registered items: 22 match the registry
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **What it writes:** nothing. It only reads.
@@ -304,6 +306,11 @@ code 1 means that the log or the `--tsa-ca` file cannot be read. Revocation of t
 Rakvor tool) and every recorded output are intact, and (with `--rehash`) that every reachable item still matches the
 registry. Warnings (a run still in progress, an item not reachable) are printed but do not fail the check. `BROKEN`
 (exit code 3) lists each failed check. Exit code 1 means that the folder is not a case folder (no `case.json`).
+
+A run folder that the case log does not announce, or a finished run whose end is missing there, is a problem too.
+Items registered on a network path are named, not opened, unless you add `--allow-network-paths`: whoever made the
+case wrote that path. Add `--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a
+warning.
 
 ## Task 6: Add the timestamp after offline work
 

@@ -135,6 +135,7 @@ flowchart TB
 | [docs/architecture.md](docs/architecture.md) | How the engine, CLI and GUI fit together |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Audit trail, hash chain, evidence handling, ISO/IEC 27037 mapping |
 | [docs/reports.md](docs/reports.md) | Report kinds, fields, JSON schemas, languages |
+| [docs/contracts.md](docs/contracts.md) | The formats shared by all Rakvor tools: who writes each file, who reads it, rules for both |
 | [docs/case-folder.md](docs/case-folder.md) | Shared case folder: evidence registry, case log, intake vs analysis tools, `verify-case` |
 | [docs/development.md](docs/development.md) | Building, testing, CI/CD and releasing |
 | [docs/release-process.md](docs/release-process.md) | Windows packages, code signing and GitHub releases, step by step |

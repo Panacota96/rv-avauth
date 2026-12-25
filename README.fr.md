@@ -139,6 +139,7 @@ flowchart TB
 | [docs/architecture.md](docs/architecture.md) | Comment s'articulent le moteur, la CLI et la GUI (en anglais) |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Piste d'audit, chaîne d'empreintes, manipulation des scellés, correspondance ISO/IEC 27037 (en anglais) |
 | [docs/reports.md](docs/reports.md) | Types de rapports, champs, schémas JSON, langues (en anglais) |
+| [docs/contracts.md](docs/contracts.md) | Les formats communs à tous les outils Rakvor : qui écrit chaque fichier, qui le lit et les règles pour les deux (en anglais) |
 | [docs/case-folder.md](docs/case-folder.md) | Dossier d'affaire partagé : registre des scellés, journal de l'affaire, outils d'enregistrement et d'analyse, `verify-case` (en anglais) |
 | [docs/development.md](docs/development.md) | Compiler, tester, CI/CD et publier (en anglais) |
 | [docs/release-process.md](docs/release-process.md) | Paquets Windows, signature du code et versions GitHub, pas à pas (en anglais) |
