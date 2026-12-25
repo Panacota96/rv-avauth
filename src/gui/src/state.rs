@@ -608,7 +608,7 @@ impl GuiState {
         let case_id = Some(self.case_id.trim().to_string()).filter(|s| !s.is_empty());
         if self.out_locked() {
             let dir = PathBuf::from(self.case_dir.trim());
-            if case_id.is_none() && !dir.join("case.json").exists() {
+            if case_id.is_none() && std::fs::symlink_metadata(dir.join("case.json")).is_err() {
                 return Err(self.tr("new_case_needs_id"));
             }
             case::preflight(

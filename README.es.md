@@ -140,6 +140,7 @@ flowchart TB
 | [docs/architecture.md](docs/architecture.md) | Cómo encajan el motor, la CLI y la GUI (en inglés) |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Rastro de auditoría, cadena de hash, manejo de la evidencia, correspondencia con ISO/IEC 27037 (en inglés) |
 | [docs/reports.md](docs/reports.md) | Tipos de informe, campos, esquemas JSON, idiomas (en inglés) |
+| [docs/contracts.md](docs/contracts.md) | Los formatos que comparten todas las herramientas Rakvor: quién escribe cada archivo, quién lo lee y las reglas para ambos (en inglés) |
 | [docs/case-folder.md](docs/case-folder.md) | Carpeta de caso compartida: registro de evidencia, registro del caso, herramientas de ingreso frente a análisis, `verify-case` (en inglés) |
 | [docs/development.md](docs/development.md) | Compilar, probar, CI/CD y publicar (en inglés) |
 | [docs/release-process.md](docs/release-process.md) | Paquetes de Windows, firma de código y versiones de GitHub, paso a paso (en inglés) |

@@ -30,6 +30,11 @@ sequenceDiagram
     X->>A: verify-case CASE · verify-log runs/rv-avauth/RUN-ID/logs
 ```
 
+Un chemin sur un partage réseau a été écrit par la personne qui a créé l'affaire : aucun outil ne l'ouvre de lui-même.
+`verify-case` le nomme et ne l'ouvre qu'avec `--allow-network-paths`. Une exécution qui prend ses éléments dans le
+registre s'arrête et indique lequel est concerné : ajoutez ce fichier, ou son dossier, aux entrées. `verify-log` sans
+`--tsa-ca` affiche `truncation not excluded`, car n'importe qui peut créer un horodatage.
+
 ## 1. Avant de commencer
 
 - Travaillez sur une **copie vérifiée** (image ou export avec bloqueur d'écriture), jamais sur le support original.
