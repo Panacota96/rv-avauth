@@ -33,6 +33,26 @@ flowchart TB
     REP --> I18N
 ```
 
+## Developer walkthrough
+
+[Core API](../src/core/src/lib.rs) · [Reading run records](theory.md#how-to-interpret-a-run-record)
+
+**What does a device label establish?**
+
+The container carries a claim about a device. A parser can recover that claim even when someone has edited the tag.
+
+Read [B4 Media container parsing and signals](theory.md#b4-media-container-parsing-and-signals) and inspect [mediascan.rs](../src/core/src/mediascan.rs).
+Before running the test, predict which result the caller should surface and which conclusion would
+require more evidence. From the repository root, after [setting up the build](development.md), run
+
+```sh
+cargo test --locked -p rv-avauth-core --lib a_wave_file_is_parsed_rehashed_and_its_outputs_listed
+```
+
+Expect one matching test to pass. A run with zero matching tests leaves this example unchecked.
+
+The WAVE fixture yields RIFF/WAVE, structure and metadata outputs, and `DEVICE_CLAIM`. A successful parse cannot establish which device recorded the sound.
+
 ## Modules
 
 | Module | Responsibility | Replace when building a new tool? |

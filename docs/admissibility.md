@@ -151,7 +151,7 @@ Daubert/Kumho (to be verified) give the vocabulary opposing experts use.
 | Factor | What the tool offers (evidence an examiner can show) | Status |
 | --- | --- | --- |
 | **Testability** — can the method be tested? | Deterministic digests and findings ([theory.md B11](theory.md#b11-determinism-and-repeatability)); sample with independently computed digests (F11); unit and integration tests on Windows and Linux (F14); tamper tests for both chains (F13); every digest can be re-computed with any standard utility (`sha256sum`, `Get-FileHash`) | met |
-| **Known or potential error rate, and limits** | Digests: published algorithms with known-answer tests (F10) and an independent re-computation in CI (F12). Type detection: every finding states what it does not prove (F8); 4 limitations in every report (F9); signature table and decision rule published ([theory.md B4](theory.md#b4-type-detection-by-magic-bytes-and-extension-mismatch)). **No measured false-positive / false-negative rates** for type detection (G5) | partial |
+| **Known or potential error rate, and limits** | Digests: published algorithms with known-answer tests (F10) and an independent re-computation in CI (F12). Type detection: every finding states what it does not prove (F8); 4 limitations in every report (F9); signature table and decision rule published ([theory.md B4](theory.md#inventory-signatures-and-filenames)). **No measured false-positive / false-negative rates** for type detection (G5) | partial |
 | **Peer review / independent oracles** | Source available for review (F17); Python re-implementation of the chain and of the hashing (F12, in CI); pyHanko validation of every signed PDF (in CI); Python profile of the whole tool (identical findings and item numbering measured on the sample; its case folders verified in CI); OpenSSL for timestamps (manual). No publication or external review (G7) | partial |
 | **Standards controlling the operation** | FIPS 180-4/202, RFC 1321 for digests; RFC 3161, RFC 5652 for timestamps and signatures; ISO/IEC 27037 principles ([section 6.1](#61-isoiec-270372012--identification-collection-acquisition-and-preservation-of-digital-evidence)); release verification ([installation.md](installation.md)); examiner checklist (below). No enforced hash policy (G11); no formal SOP signed by the firm | partial |
 | **General acceptance** | Cryptographic hashing of evidence and file-signature identification are standard forensic practice; digests agree with standard utilities and with Python `hashlib` (F12) | met |
@@ -554,12 +554,12 @@ Gaps specific to this tool's domain (structural audio/video authentication):
 9. **Timestamp**: `timestamp_obtained` is present (or obtained later with `rv-avauth timestamp`),
    `rv-avauth verify-log <log folder> --tsa-ca <TSA roots>` prints `chain validated to …` (not `chain not checked`),
    the token was verified independently with OpenSSL (a signature/chain check only): `openssl ts -verify -digest
-   <head> -in timestamp-<N>.tsr -CAfile <TSA chain>` ([usage.md](usage.md#6-timestamps)), and the TSA certificate's
+   <head> -in timestamp-<N>.tsr -CAfile <TSA chain>` ([theory.md B8](theory.md#b8-rfc-3161-trusted-timestamp)), and the TSA certificate's
    revocation status at genTime was established separately from CRL/OCSP evidence covering genTime (kept with
    the case). For proceedings needing a
    presumption, a qualified (EU) or ECD (Colombia) TSA was used.
 10. **Outputs match the log**: `verify-log` prints `outputs: N verified of N recorded` (every report file re-hashed
-    against the audited digests, [usage.md](usage.md#8-verifying-a-run)).
+    against the audited digests, [usage.md](usage.md#6-verify)).
 11. **Case folder** (when used): `rv-avauth verify-case <CASE> --rehash` prints `OK` and re-hashes every
     registered item reachable from the workstation (unreachable items are listed); every analysis run shows
     `evidence_verified_against_case` for the items relied on; any `EVIDENCE_HASH_MISMATCH_WITH_CASE` or
